@@ -31,7 +31,7 @@ export function sameHour(a: string, b: string): boolean {
   return a.slice(0, 13) === b.slice(0, 13)
 }
 
-function minutesSinceEpoch(isoLocal: string): number {
+export function toMinutes(isoLocal: string): number {
   const [y, mo, d] = isoLocal.slice(0, 10).split('-').map(Number)
   const [h, mi] = isoLocal.slice(11, 16).split(':').map(Number)
   return Date.UTC(y, mo - 1, d, h, mi) / 60000
@@ -47,7 +47,7 @@ export function sunTimes(
   sunset: string | null,
 ): { sunrise: string; sunset: string } | null {
   if (!sunrise || !sunset) return null
-  const span = minutesSinceEpoch(sunset) - minutesSinceEpoch(sunrise)
+  const span = toMinutes(sunset) - toMinutes(sunrise)
   if (span <= 0 || span >= 24 * 60) return null
   return { sunrise, sunset }
 }
