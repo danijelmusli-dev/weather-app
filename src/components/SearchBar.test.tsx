@@ -99,3 +99,41 @@ describe('SearchBar', () => {
     expect(screen.getByRole('option')).toHaveTextContent('<img src=x onerror=alert(1)>')
   })
 })
+
+describe('SearchBar after selection', () => {
+  it('does not search for the selected label or show "No places found" on refocus', async () => {
+    const queries: string[] = []
+    server.use(
+      http.get(ENDPOINT, ({ request }) => {
+        const name = new URL(request.url).searchParams.get('name') ?? ''
+        queries.push(name)
+        return HttpResponse.json(name === 'Zagreb' ? { results: [zagreb] } : {})
+      }),
+    )
+    const user = userEvent.setup()
+    render(<SearchBar onSelect={vi.fn()} />)
+    const input = screen.getByRole('combobox')
+
+    await user.type(input, 'Zagreb')
+    await user.click(await screen.findByRole('option'))
+    await new Promise((r) => setTimeout(r, 450))
+    await user.click(document.body)
+    await user.click(input)
+    await new Promise((r) => setTimeout(r, 450))
+
+    expect(queries).toEqual(['Zagreb'])
+    expect(screen.queryByText('No places found.')).not.toBeInTheDocument()
+  })
+
+  it('searches again once the user edits the selected text', async () => {
+    mockResults([zagreb])
+    const user = userEvent.setup()
+    render(<SearchBar onSelect={vi.fn()} />)
+    const input = screen.getByRole('combobox')
+    await user.type(input, 'Zagreb')
+    await user.click(await screen.findByRole('option'))
+    await user.clear(input)
+    await user.type(input, 'Zagreb')
+    expect(await screen.findByRole('option')).toBeInTheDocument()
+  })
+})
