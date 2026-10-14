@@ -82,3 +82,19 @@ describe('searchPlaces', () => {
     await expect(promise).rejects.toMatchObject({ name: 'AbortError' })
   })
 })
+
+describe('searchPlaces timeout', () => {
+  it('maps a request that exceeds the timeout to ApiError(timeout)', async () => {
+    server.use(
+      http.get(GEOCODING_ENDPOINT, async () => {
+        await delay(300)
+        return HttpResponse.json({ results: [zagreb] })
+      }),
+    )
+    const { fetchJson } = await import('./http')
+    const { geocodingResponseSchema } = await import('../lib/schemas')
+    await expect(
+      fetchJson(`${GEOCODING_ENDPOINT}?name=Zagreb`, geocodingResponseSchema, { timeoutMs: 50 }),
+    ).rejects.toMatchObject({ kind: 'timeout' })
+  })
+})

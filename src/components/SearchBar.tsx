@@ -14,14 +14,19 @@ export function SearchBar({ onSelect }: SearchBarProps) {
   const [input, setInput] = useState('')
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(-1)
-  const { status, results, error } = useLocationSearch(input)
+  const [selectedLabel, setSelectedLabel] = useState<string | null>(null)
+  // While the input still shows a chosen place's label there is nothing to search for.
+  const query = input === selectedLabel ? '' : input
+  const { status, results, error } = useLocationSearch(query)
 
-  const searchable = isSearchable(normalizeQuery(input))
+  const searchable = isSearchable(normalizeQuery(query))
   const showList = open && searchable && status === 'success' && results.length > 0
   const optionId = (i: number) => `${listId}-opt-${i}`
 
   function choose(place: Place) {
-    setInput(placeLabel(place))
+    const label = placeLabel(place)
+    setInput(label)
+    setSelectedLabel(label)
     setOpen(false)
     setActive(-1)
     onSelect(place)
