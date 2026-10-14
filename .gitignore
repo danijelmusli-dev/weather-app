@@ -38,3 +38,8 @@ CLAUDE.md
 .claude/
 graphify-out/
 .mcp.json
+
+# Design-tool context (local only)
+.impeccable/
+PRODUCT.md
+DESIGN.md
