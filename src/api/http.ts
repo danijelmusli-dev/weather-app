@@ -1,6 +1,7 @@
 import type { z } from 'zod'
 
-export type ApiErrorKind = 'network' | 'timeout' | 'http' | 'rate-limit' | 'invalid-response'
+export type ApiErrorKind =
+  'network' | 'timeout' | 'http' | 'rate-limit' | 'invalid-request' | 'invalid-response'
 
 export class ApiError extends Error {
   readonly kind: ApiErrorKind
