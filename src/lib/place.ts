@@ -14,3 +14,14 @@ export function flagEmoji(countryCode?: string): string {
   const base = 0x1f1e6 - 'A'.charCodeAt(0)
   return String.fromCodePoint(...[...countryCode.toUpperCase()].map((c) => base + c.charCodeAt(0)))
 }
+
+/** What the weather panel needs: a heading and coordinates. A GPS fix has no place name. */
+export interface WeatherTarget {
+  label: string
+  latitude: number
+  longitude: number
+}
+
+export function placeTarget(place: Place): WeatherTarget {
+  return { label: placeLabel(place), latitude: place.latitude, longitude: place.longitude }
+}

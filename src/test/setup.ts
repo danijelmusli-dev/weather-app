@@ -8,6 +8,7 @@ afterEach(() => {
   cleanup()
   vi.restoreAllMocks()
   localStorage.clear()
+  Reflect.deleteProperty(navigator, 'geolocation')
   server.resetHandlers()
 })
 afterAll(() => server.close())
