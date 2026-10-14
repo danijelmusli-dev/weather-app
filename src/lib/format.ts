@@ -1,7 +1,18 @@
+import { celsiusToFahrenheit, kmhToMph, mmToInches, type Units } from './units'
+
 /** Rounded temperature with a degree sign; avoids "-0°". */
-export function formatTemp(value: number): string {
+export function formatTemp(celsius: number, units: Units): string {
+  const value = units === 'imperial' ? celsiusToFahrenheit(celsius) : celsius
   const rounded = Math.round(value)
   return `${rounded === 0 ? 0 : rounded}°`
+}
+
+export function formatWind(kmh: number, units: Units): string {
+  return units === 'imperial' ? `${Math.round(kmhToMph(kmh))} mph` : `${Math.round(kmh)} km/h`
+}
+
+export function formatPrecipitation(mm: number, units: Units): string {
+  return units === 'imperial' ? `${mmToInches(mm).toFixed(2)} in` : `${Number(mm.toFixed(1))} mm`
 }
 
 export function formatPercent(value: number | null): string {

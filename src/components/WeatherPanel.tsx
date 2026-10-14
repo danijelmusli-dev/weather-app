@@ -2,6 +2,7 @@ import type { ApiError } from '../api/http'
 import { useWeather } from '../hooks/useWeather'
 import { placeLabel } from '../lib/place'
 import type { Place } from '../lib/schemas'
+import type { Units } from '../lib/units'
 import { CurrentWeatherCard } from './CurrentWeatherCard'
 import { DailyForecast } from './DailyForecast'
 import { HourlyForecast } from './HourlyForecast'
@@ -19,7 +20,7 @@ function errorMessage(error: ApiError | null): string {
   }
 }
 
-export function WeatherPanel({ place }: { place: Place | null }) {
+export function WeatherPanel({ place, units }: { place: Place | null; units: Units }) {
   const { status, forecast, error, retry } = useWeather(place)
 
   if (!place) {
@@ -63,9 +64,10 @@ export function WeatherPanel({ place }: { place: Place | null }) {
         timezone={forecast.timezone}
         current={forecast.current}
         today={forecast.daily[0]}
+        units={units}
       />
-      <HourlyForecast hours={forecast.hourly} />
-      <DailyForecast days={forecast.daily} />
+      <HourlyForecast hours={forecast.hourly} units={units} />
+      <DailyForecast days={forecast.daily} units={units} />
     </div>
   )
 }
