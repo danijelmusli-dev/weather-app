@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
 import { makeForecastResponse } from '../test/msw/forecastFixture'
+import { placeTarget } from '../lib/place'
 import { zagreb } from '../test/msw/fixtures'
 import { server } from '../test/msw/server'
 import { WeatherPanel } from './WeatherPanel'
@@ -11,13 +12,13 @@ const FORECAST_ENDPOINT = 'https://api.open-meteo.com/v1/forecast'
 
 describe('WeatherPanel', () => {
   it('prompts to search when no place is selected', () => {
-    render(<WeatherPanel place={null} units="metric" />)
+    render(<WeatherPanel target={null} units="metric" />)
     expect(screen.getByText(/search for a city, town or village/i)).toBeInTheDocument()
   })
 
   it('shows an accessible loading state, then the weather', async () => {
     server.use(http.get(FORECAST_ENDPOINT, () => HttpResponse.json(makeForecastResponse())))
-    render(<WeatherPanel place={zagreb} units="metric" />)
+    render(<WeatherPanel target={placeTarget(zagreb)} units="metric" />)
     expect(screen.getByRole('status')).toHaveTextContent('Loading weather for Zagreb')
 
     expect(
@@ -38,7 +39,7 @@ describe('WeatherPanel', () => {
 
   it('renders 24 hourly entries starting with "Now" and 7 daily rows', async () => {
     server.use(http.get(FORECAST_ENDPOINT, () => HttpResponse.json(makeForecastResponse())))
-    render(<WeatherPanel place={zagreb} units="metric" />)
+    render(<WeatherPanel target={placeTarget(zagreb)} units="metric" />)
     const hourly = await screen.findByRole('region', { name: 'Next 24 hours' })
     const hours = within(hourly).getAllByRole('listitem')
     expect(hours).toHaveLength(24)
@@ -61,7 +62,7 @@ describe('WeatherPanel', () => {
       ),
     )
     const user = userEvent.setup()
-    render(<WeatherPanel place={zagreb} units="metric" />)
+    render(<WeatherPanel target={placeTarget(zagreb)} units="metric" />)
     const alert = await screen.findByRole('alert')
     expect(alert).toHaveTextContent('Could not load the weather for this place.')
     expect(alert).not.toHaveTextContent('500')
@@ -73,13 +74,13 @@ describe('WeatherPanel', () => {
 
   it('shows a distinct message for rate limiting', async () => {
     server.use(http.get(FORECAST_ENDPOINT, () => new HttpResponse(null, { status: 429 })))
-    render(<WeatherPanel place={zagreb} units="metric" />)
+    render(<WeatherPanel target={placeTarget(zagreb)} units="metric" />)
     expect(await screen.findByRole('alert')).toHaveTextContent(/too many requests/i)
   })
 
   it('shows an error when the payload is malformed', async () => {
     server.use(http.get(FORECAST_ENDPOINT, () => HttpResponse.json({ hello: 'world' })))
-    render(<WeatherPanel place={zagreb} units="metric" />)
+    render(<WeatherPanel target={placeTarget(zagreb)} units="metric" />)
     expect(await screen.findByRole('alert')).toBeInTheDocument()
   })
 
@@ -89,7 +90,7 @@ describe('WeatherPanel', () => {
         HttpResponse.json(makeForecastResponse({ weather_code: 42 })),
       ),
     )
-    render(<WeatherPanel place={zagreb} units="metric" />)
+    render(<WeatherPanel target={placeTarget(zagreb)} units="metric" />)
     expect(await screen.findByText('Unknown conditions')).toBeInTheDocument()
   })
 
@@ -101,7 +102,7 @@ describe('WeatherPanel', () => {
         ),
       ),
     )
-    render(<WeatherPanel place={zagreb} units="metric" />)
+    render(<WeatherPanel target={placeTarget(zagreb)} units="metric" />)
     expect(await screen.findByLabelText('Temperature')).toHaveTextContent('-12°')
     expect(screen.getByText('Feels like').nextSibling).toHaveTextContent('-19°')
   })
@@ -113,7 +114,7 @@ describe('WeatherPanel polar edge cases', () => {
     data.daily.sunrise = data.daily.time.map((d) => d + 'T00:00')
     data.daily.sunset = data.daily.sunrise
     server.use(http.get(FORECAST_ENDPOINT, () => HttpResponse.json(data)))
-    render(<WeatherPanel place={zagreb} units="metric" />)
+    render(<WeatherPanel target={placeTarget(zagreb)} units="metric" />)
     await screen.findByLabelText('Temperature')
     expect(screen.getByText('Sunrise').nextSibling).toHaveTextContent('–')
     expect(screen.getByText('Sunset').nextSibling).toHaveTextContent('–')
@@ -124,7 +125,7 @@ describe('WeatherPanel polar edge cases', () => {
     data.daily.sunrise = data.daily.sunrise.map(() => null)
     data.daily.sunset = data.daily.sunset.map(() => null)
     server.use(http.get(FORECAST_ENDPOINT, () => HttpResponse.json(data)))
-    render(<WeatherPanel place={zagreb} units="metric" />)
+    render(<WeatherPanel target={placeTarget(zagreb)} units="metric" />)
     expect(await screen.findByLabelText('Temperature')).toBeInTheDocument()
     expect(screen.getByText('Sunrise').nextSibling).toHaveTextContent('–')
   })

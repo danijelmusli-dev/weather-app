@@ -1,7 +1,6 @@
 import type { ApiError } from '../api/http'
 import { useWeather } from '../hooks/useWeather'
-import { placeLabel } from '../lib/place'
-import type { Place } from '../lib/schemas'
+import type { WeatherTarget } from '../lib/place'
 import type { Units } from '../lib/units'
 import { CurrentWeatherCard } from './CurrentWeatherCard'
 import { DailyForecast } from './DailyForecast'
@@ -20,10 +19,10 @@ function errorMessage(error: ApiError | null): string {
   }
 }
 
-export function WeatherPanel({ place, units }: { place: Place | null; units: Units }) {
-  const { status, forecast, error, retry } = useWeather(place)
+export function WeatherPanel({ target, units }: { target: WeatherTarget | null; units: Units }) {
+  const { status, forecast, error, retry } = useWeather(target)
 
-  if (!place) {
+  if (!target) {
     return (
       <p className="py-8 text-center opacity-80">
         Search for a city, town or village to see its weather.
@@ -34,7 +33,7 @@ export function WeatherPanel({ place, units }: { place: Place | null; units: Uni
   if (status === 'loading') {
     return (
       <div role="status" aria-live="polite" className="space-y-4 py-4">
-        <span className="sr-only">Loading weather for {placeLabel(place)}…</span>
+        <span className="sr-only">Loading weather for {target.label}…</span>
         <div aria-hidden className="h-6 w-2/3 animate-pulse rounded bg-white/15" />
         <div aria-hidden className="h-24 animate-pulse rounded-xl bg-white/15" />
         <div aria-hidden className="h-32 animate-pulse rounded-xl bg-white/15" />
@@ -60,7 +59,7 @@ export function WeatherPanel({ place, units }: { place: Place | null; units: Uni
   return (
     <div className="space-y-6">
       <CurrentWeatherCard
-        placeName={placeLabel(place)}
+        placeName={target.label}
         timezone={forecast.timezone}
         current={forecast.current}
         today={forecast.daily[0]}
