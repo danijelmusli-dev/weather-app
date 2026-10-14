@@ -30,7 +30,13 @@ export function HourlyForecast({ hours, units }: { hours: HourlyPoint[]; units: 
       <h2 id="hourly-heading" className="mb-3 text-base font-semibold">
         Next 24 hours
       </h2>
-      <div className="-mx-6 overflow-x-auto px-6 pb-2 sm:-mx-8 sm:px-8">
+      {/* Focusable so keyboard users can scroll it with the arrow keys. */}
+      <div
+        role="group"
+        aria-label="Hourly forecast, scroll sideways for later hours"
+        tabIndex={0}
+        className="-mx-6 overflow-x-auto px-6 pb-2 sm:-mx-8 sm:px-8"
+      >
         <div className="relative" style={{ width }}>
           {/* The curve is decoration: every temperature is also written out below it. */}
           <svg

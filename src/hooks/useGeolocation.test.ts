@@ -79,6 +79,31 @@ describe('useGeolocation', () => {
     expect(result.current.status).toBe('idle')
   })
 
+  it('ignores a late browser answer after the lookup already failed', async () => {
+    let late: (() => void) | undefined
+    mockGeolocation((ok) => {
+      late = () => ok({ coords: { latitude: 10, longitude: 10 } })
+    })
+    vi.useFakeTimers()
+    try {
+      const { result } = renderHook(() => useGeolocation())
+      let pending: Promise<unknown> = Promise.resolve()
+      act(() => {
+        pending = result.current.locate()
+      })
+      await act(async () => {
+        vi.advanceTimersByTime(15_000)
+        await pending
+      })
+      expect(result.current.error).toBe('timeout')
+      act(() => late?.())
+      expect(result.current.status).toBe('error')
+      expect(result.current.error).toBe('timeout')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   describe('permission prompt never answered', () => {
     beforeEach(() => vi.useFakeTimers())
     afterEach(() => vi.useRealTimers())

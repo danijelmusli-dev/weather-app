@@ -72,6 +72,16 @@ describe('fetchJson request hardening', () => {
     await expect(fetchJson(GOOD, schema)).rejects.toMatchObject({ kind: 'invalid-response' })
   })
 
+  it('maps a body that fails while being read to a network error', async () => {
+    const broken = new ReadableStream({
+      start(controller) {
+        controller.error(new Error('connection reset'))
+      },
+    })
+    server.use(http.get(GOOD, () => new HttpResponse(broken, { status: 200 })))
+    await expect(fetchJson(GOOD, schema)).rejects.toMatchObject({ kind: 'network' })
+  })
+
   it('ignores unexpected extra fields and prototype-pollution payloads', async () => {
     server.use(
       http.get(GOOD, () =>

@@ -100,6 +100,18 @@ describe('getForecast', () => {
     await expect(getForecast(45, 16)).rejects.toMatchObject({ kind: 'invalid-response' })
   })
 
+  it('rejects daily columns of unequal length and an empty daily list', async () => {
+    const uneven = makeForecastResponse()
+    uneven.daily.sunrise.pop()
+    mockForecast(uneven)
+    await expect(getForecast(45, 16)).rejects.toMatchObject({ kind: 'invalid-response' })
+
+    const empty = makeForecastResponse()
+    for (const column of Object.values(empty.daily)) column.length = 0
+    mockForecast(empty)
+    await expect(getForecast(45, 16)).rejects.toMatchObject({ kind: 'invalid-response' })
+  })
+
   it('rejects data where the current hour is missing from hourly', async () => {
     mockForecast(makeForecastResponse({ time: '2030-01-01T10:00' }))
     await expect(getForecast(45, 16)).rejects.toMatchObject({ kind: 'invalid-response' })

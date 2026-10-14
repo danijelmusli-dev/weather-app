@@ -4,6 +4,7 @@ const PORT = 4173
 
 export default defineConfig({
   testDir: './e2e',
+  testIgnore: /live.spec.ts/, // opt-in: see playwright.live.config.ts
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
