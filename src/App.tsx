@@ -75,6 +75,16 @@ export default function App() {
         </div>
         <RecentSearches places={recents} onSelect={selectRecent} onClear={clear} />
         <WeatherPanel target={toTarget(selection)} units={units} />
+        <footer className="pt-2 text-center text-xs opacity-70">
+          <a
+            href="https://open-meteo.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline focus-visible:outline-2 focus-visible:outline-white"
+          >
+            Weather data by Open-Meteo.com
+          </a>
+        </footer>
       </div>
     </main>
   )
