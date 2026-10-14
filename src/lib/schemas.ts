@@ -52,8 +52,8 @@ export const forecastResponseSchema = z.object({
     weather_code: z.array(wmoCode),
     temperature_2m_max: z.array(num),
     temperature_2m_min: z.array(num),
-    sunrise: z.array(localDateTime),
-    sunset: z.array(localDateTime),
+    sunrise: z.array(localDateTime.nullable()),
+    sunset: z.array(localDateTime.nullable()),
     precipitation_probability_max: z.array(num.min(0).max(100).nullable()),
   }),
 })
@@ -85,8 +85,8 @@ export interface DailyPoint {
   weatherCode: number
   temperatureMax: number
   temperatureMin: number
-  sunrise: string
-  sunset: string
+  sunrise: string | null
+  sunset: string | null
   precipitationProbability: number | null
 }
 

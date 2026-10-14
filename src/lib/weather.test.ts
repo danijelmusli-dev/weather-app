@@ -1,7 +1,7 @@
 import { Moon, Sun } from 'lucide-react'
 import { describe, expect, it } from 'vitest'
 import { compassPoint, formatPercent, formatTemp } from './format'
-import { formatClock, formatDayMonth, formatWeekday, sameHour } from './time'
+import { formatClock, formatDayMonth, formatWeekday, sameHour, sunTimes } from './time'
 import { weatherInfo } from './weatherCodes'
 
 describe('weatherInfo', () => {
@@ -62,5 +62,27 @@ describe('format helpers', () => {
     expect(compassPoint(225)).toBe('SW')
     expect(compassPoint(360)).toBe('N')
     expect(compassPoint(-90)).toBe('W')
+  })
+})
+
+describe('sunTimes (polar anomalies seen in the real API)', () => {
+  it('returns normal sunrise and sunset', () => {
+    expect(sunTimes('2026-10-14T07:11', '2026-10-14T18:12')).toEqual({
+      sunrise: '2026-10-14T07:11',
+      sunset: '2026-10-14T18:12',
+    })
+  })
+  it('treats identical times as polar night (Alert, Canada: both 00:00)', () => {
+    expect(sunTimes('2026-10-15T00:00', '2026-10-15T00:00')).toBeNull()
+  })
+  it('treats a 24h span as polar day (South Pole)', () => {
+    expect(sunTimes('2026-10-15T00:00', '2026-10-16T00:00')).toBeNull()
+  })
+  it('accepts a sunset after midnight (McMurdo: 23:02 -> next day 00:12)', () => {
+    expect(sunTimes('2026-10-20T03:18', '2026-10-21T00:12')).not.toBeNull()
+  })
+  it('handles null values', () => {
+    expect(sunTimes(null, '2026-10-14T18:12')).toBeNull()
+    expect(sunTimes('2026-10-14T07:11', null)).toBeNull()
   })
 })
