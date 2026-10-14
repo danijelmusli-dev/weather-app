@@ -137,3 +137,14 @@ describe('WeatherPanel polar edge cases', () => {
     expect(screen.getByText('Sunrise').nextSibling).toHaveTextContent('–')
   })
 })
+
+describe('WeatherPanel keyboard access', () => {
+  it('makes the horizontally scrolling hourly strip keyboard-focusable and named', async () => {
+    server.use(http.get(FORECAST_ENDPOINT, () => HttpResponse.json(makeForecastResponse())))
+    render(<Harness target={placeTarget(zagreb)} />)
+    const strip = await screen.findByRole('group', { name: /hourly forecast/i })
+    expect(strip).toHaveAttribute('tabindex', '0')
+    strip.focus()
+    expect(strip).toHaveFocus()
+  })
+})
