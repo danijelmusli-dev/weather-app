@@ -1,9 +1,10 @@
 import { Search } from 'lucide-react'
 import { useId, useState, type KeyboardEvent } from 'react'
 import { useLocationSearch } from '../hooks/useLocationSearch'
-import { flagEmoji, placeLabel } from '../lib/place'
+import { placeLabel } from '../lib/place'
 import { isSearchable, MAX_QUERY_LENGTH, normalizeQuery } from '../lib/sanitize'
 import type { Place } from '../lib/schemas'
+import { CountryBadge } from './CountryBadge'
 
 interface SearchBarProps {
   onSelect: (place: Place) => void
@@ -83,7 +84,7 @@ export function SearchBar({ onSelect, initialPlace = null }: SearchBarProps) {
       <div className="relative">
         <Search
           aria-hidden
-          className="absolute left-3 top-1/2 size-5 -translate-y-1/2 opacity-70"
+          className="text-soft pointer-events-none absolute top-1/2 left-3.5 z-10 size-5 -translate-y-1/2"
         />
         <input
           id={`${listId}-input`}
@@ -106,7 +107,7 @@ export function SearchBar({ onSelect, initialPlace = null }: SearchBarProps) {
           onFocus={() => setOpen(true)}
           onBlur={() => setOpen(false)}
           onKeyDown={onKeyDown}
-          className="w-full rounded-xl bg-white/10 py-3 pl-10 pr-4 outline-none ring-1 ring-white/20 placeholder:text-white/60 focus:ring-2 focus:ring-white/70"
+          className="glass-chip h-12 w-full rounded-2xl pr-4 pl-11 text-base placeholder:text-white/[.86]"
         />
       </div>
 
@@ -115,7 +116,7 @@ export function SearchBar({ onSelect, initialPlace = null }: SearchBarProps) {
         role="listbox"
         aria-label="Matching places"
         hidden={!showList}
-        className="absolute z-10 mt-2 max-h-72 w-full overflow-auto rounded-xl bg-slate-900/95 p-1 shadow-xl ring-1 ring-white/15"
+        className="glass-chip absolute z-20 mt-2 max-h-72 w-full overflow-auto rounded-2xl p-1.5"
       >
         {showList &&
           results.map((place, i) => (
@@ -127,9 +128,9 @@ export function SearchBar({ onSelect, initialPlace = null }: SearchBarProps) {
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => choose(place)}
               onMouseMove={() => setActive(i)}
-              className={`flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 ${i === active ? 'bg-white/20' : ''}`}
+              className={`flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 transition-colors ${i === active ? 'bg-white/20' : ''}`}
             >
-              <span aria-hidden>{flagEmoji(place.country_code)}</span>
+              <CountryBadge code={place.country_code} />
               <span>{placeLabel(place)}</span>
             </li>
           ))}
@@ -138,7 +139,7 @@ export function SearchBar({ onSelect, initialPlace = null }: SearchBarProps) {
       <p
         role="status"
         aria-live="polite"
-        className={message && !showList ? 'mt-2 px-1 text-sm opacity-80' : 'sr-only'}
+        className={message && !showList ? 'text-soft mt-2 px-1 text-sm' : 'sr-only'}
       >
         {message}
       </p>

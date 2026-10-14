@@ -12,25 +12,24 @@ const OPTIONS: { value: Units; label: string; name: string }[] = [
 
 export function UnitToggle({ units, onChange }: UnitToggleProps) {
   return (
-    <div
-      role="group"
-      aria-label="Units"
-      className="inline-flex rounded-xl bg-white/10 p-1 ring-1 ring-white/20"
-    >
-      {OPTIONS.map((option) => (
-        <button
-          key={option.value}
-          type="button"
-          aria-pressed={units === option.value}
-          aria-label={option.name}
-          onClick={() => onChange(option.value)}
-          className={`rounded-lg px-3 py-1.5 text-sm font-medium focus-visible:outline-2 focus-visible:outline-white ${
-            units === option.value ? 'bg-white/25' : 'opacity-70 hover:opacity-100'
-          }`}
-        >
-          {option.label}
-        </button>
-      ))}
+    <div role="group" aria-label="Units" className="glass-chip inline-flex rounded-full p-1">
+      {OPTIONS.map((option) => {
+        const active = units === option.value
+        return (
+          <button
+            key={option.value}
+            type="button"
+            aria-pressed={active}
+            aria-label={option.name}
+            onClick={() => onChange(option.value)}
+            className={`min-w-12 rounded-full px-3.5 py-1.5 text-sm font-semibold transition-colors duration-300 ${
+              active ? 'bg-white text-slate-900' : 'hover:bg-white/15'
+            }`}
+          >
+            {option.label}
+          </button>
+        )
+      })}
     </div>
   )
 }
