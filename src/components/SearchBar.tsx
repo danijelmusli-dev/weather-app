@@ -7,14 +7,18 @@ import type { Place } from '../lib/schemas'
 
 interface SearchBarProps {
   onSelect: (place: Place) => void
+  /** Pre-fills the input with this place; remount (change `key`) to show a different one. */
+  initialPlace?: Place | null
 }
 
-export function SearchBar({ onSelect }: SearchBarProps) {
+export function SearchBar({ onSelect, initialPlace = null }: SearchBarProps) {
   const listId = useId()
-  const [input, setInput] = useState('')
+  const [input, setInput] = useState(() => (initialPlace ? placeLabel(initialPlace) : ''))
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(-1)
-  const [selectedLabel, setSelectedLabel] = useState<string | null>(null)
+  const [selectedLabel, setSelectedLabel] = useState<string | null>(() =>
+    initialPlace ? placeLabel(initialPlace) : null,
+  )
   // While the input still shows a chosen place's label there is nothing to search for.
   const query = input === selectedLabel ? '' : input
   const { status, results, error } = useLocationSearch(query)
