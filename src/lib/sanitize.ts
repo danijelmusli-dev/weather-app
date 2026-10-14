@@ -8,7 +8,7 @@ export const MIN_QUERY_LENGTH = 2
  */
 export function normalizeQuery(raw: string): string {
   return raw
-    .replace(/[\u0000-\u001f\u007f-\u009f]/g, ' ')
+    .replace(/\p{Cc}/gu, ' ')
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, MAX_QUERY_LENGTH)
