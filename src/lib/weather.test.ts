@@ -47,9 +47,9 @@ describe('time helpers', () => {
 
 describe('format helpers', () => {
   it('rounds temperatures and never shows -0', () => {
-    expect(formatTemp(13.6)).toBe('14°')
-    expect(formatTemp(-0.4)).toBe('0°')
-    expect(formatTemp(-3.5)).toBe('-3°')
+    expect(formatTemp(13.6, 'metric')).toBe('14°')
+    expect(formatTemp(-0.4, 'metric')).toBe('0°')
+    expect(formatTemp(-3.5, 'metric')).toBe('-3°')
   })
   it('formats percentages, with a dash for null', () => {
     expect(formatPercent(20)).toBe('20%')

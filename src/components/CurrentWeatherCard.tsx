@@ -1,7 +1,8 @@
 import { Droplets, Sunrise, Sunset, Thermometer, Wind } from 'lucide-react'
-import { compassPoint, formatTemp } from '../lib/format'
+import { compassPoint, formatPrecipitation, formatTemp, formatWind } from '../lib/format'
 import type { DailyPoint, CurrentConditions } from '../lib/schemas'
 import { formatClock, formatDayMonth, sunTimes } from '../lib/time'
+import type { Units } from '../lib/units'
 import { weatherInfo } from '../lib/weatherCodes'
 
 interface CurrentWeatherCardProps {
@@ -9,6 +10,7 @@ interface CurrentWeatherCardProps {
   timezone: string
   current: CurrentConditions
   today: DailyPoint
+  units: Units
 }
 
 export function CurrentWeatherCard({
@@ -16,6 +18,7 @@ export function CurrentWeatherCard({
   timezone,
   current,
   today,
+  units,
 }: CurrentWeatherCardProps) {
   const info = weatherInfo(current.weatherCode, current.isDay)
   const Icon = info.icon
@@ -35,11 +38,12 @@ export function CurrentWeatherCard({
       <div className="flex items-center justify-between gap-4">
         <div>
           <p className="text-7xl font-light leading-none" aria-label="Temperature">
-            {formatTemp(current.temperature)}
+            {formatTemp(current.temperature, units)}
           </p>
           <p className="mt-2 text-lg">{info.label}</p>
           <p className="text-sm opacity-80">
-            H {formatTemp(today.temperatureMax)} · L {formatTemp(today.temperatureMin)}
+            H {formatTemp(today.temperatureMax, units)} · L{' '}
+            {formatTemp(today.temperatureMin, units)}
           </p>
         </div>
         <Icon aria-hidden className="size-20 shrink-0" strokeWidth={1.25} />
@@ -47,16 +51,16 @@ export function CurrentWeatherCard({
 
       <dl className="grid grid-cols-2 gap-3 text-sm">
         <Stat icon={<Thermometer aria-hidden className="size-4" />} label="Feels like">
-          {formatTemp(current.apparentTemperature)}
+          {formatTemp(current.apparentTemperature, units)}
         </Stat>
         <Stat icon={<Droplets aria-hidden className="size-4" />} label="Humidity">
           {Math.round(current.humidity)}%
         </Stat>
         <Stat icon={<Wind aria-hidden className="size-4" />} label="Wind">
-          {Math.round(current.windSpeed)} km/h {compassPoint(current.windDirection)}
+          {formatWind(current.windSpeed, units)} {compassPoint(current.windDirection)}
         </Stat>
         <Stat icon={<Droplets aria-hidden className="size-4" />} label="Precipitation">
-          {current.precipitation} mm
+          {formatPrecipitation(current.precipitation, units)}
         </Stat>
         <Stat icon={<Sunrise aria-hidden className="size-4" />} label="Sunrise">
           {sun ? formatClock(sun.sunrise) : '–'}

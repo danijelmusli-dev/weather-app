@@ -1,9 +1,10 @@
 import { formatPercent, formatTemp } from '../lib/format'
 import type { DailyPoint } from '../lib/schemas'
 import { formatWeekday } from '../lib/time'
+import type { Units } from '../lib/units'
 import { weatherInfo } from '../lib/weatherCodes'
 
-export function DailyForecast({ days }: { days: DailyPoint[] }) {
+export function DailyForecast({ days, units }: { days: DailyPoint[]; units: Units }) {
   return (
     <section aria-labelledby="daily-heading">
       <h2
@@ -25,8 +26,8 @@ export function DailyForecast({ days }: { days: DailyPoint[] }) {
                 {formatPercent(day.precipitationProbability)}
               </span>
               <span className="w-24 text-right">
-                <span className="font-medium">{formatTemp(day.temperatureMax)}</span>
-                <span className="opacity-70"> / {formatTemp(day.temperatureMin)}</span>
+                <span className="font-medium">{formatTemp(day.temperatureMax, units)}</span>
+                <span className="opacity-70"> / {formatTemp(day.temperatureMin, units)}</span>
               </span>
             </li>
           )
