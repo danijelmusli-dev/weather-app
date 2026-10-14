@@ -15,7 +15,7 @@ const zagreb = {
 
 const pad = (n: number) => String(n).padStart(2, '0')
 
-function forecastBody() {
+export function forecastBody(current: Record<string, number> = {}) {
   const days = Array.from({ length: 7 }, (_, i) => `2026-10-${pad(14 + i)}`)
   const hours = days.flatMap((d) => Array.from({ length: 24 }, (_, h) => `${d}T${pad(h)}:00`))
   return {
@@ -31,6 +31,7 @@ function forecastBody() {
       wind_speed_10m: 3.4,
       wind_direction_10m: 342,
       precipitation: 0,
+      ...current,
     },
     hourly: {
       time: hours,
@@ -52,12 +53,12 @@ function forecastBody() {
 }
 
 /** Replaces both Open-Meteo hosts with deterministic fixtures (no real network in tests). */
-export async function mockWeatherApis(page: Page) {
+export async function mockWeatherApis(page: Page, current: Record<string, number> = {}) {
   await page.route('https://geocoding-api.open-meteo.com/**', (route) =>
     route.fulfill({ json: { results: [zagreb] }, headers: CORS }),
   )
   await page.route('https://api.open-meteo.com/**', (route) =>
-    route.fulfill({ json: forecastBody(), headers: CORS }),
+    route.fulfill({ json: forecastBody(current), headers: CORS }),
   )
 }
 

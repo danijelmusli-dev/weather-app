@@ -1,4 +1,4 @@
-import { LocateFixed, LoaderCircle } from 'lucide-react'
+import { LoaderCircle, LocateFixed } from 'lucide-react'
 import type { GeolocationErrorKind, GeolocationStatus } from '../hooks/useGeolocation'
 
 const MESSAGES: Record<GeolocationErrorKind, string> = {
@@ -27,11 +27,11 @@ export function LocateButton({ status, error, onClick }: LocateButtonProps) {
         aria-busy={locating}
         aria-label={locating ? 'Finding your location…' : 'Use my current location'}
         title="Use my current location"
-        className="grid size-12 shrink-0 place-items-center rounded-xl bg-white/10 ring-1 ring-white/20 hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-white disabled:opacity-60"
+        className="glass-chip grid size-12 shrink-0 place-items-center rounded-2xl transition-colors hover:bg-white/10 disabled:cursor-progress"
       >
         <Icon aria-hidden className={`size-5 ${locating ? 'animate-spin' : ''}`} />
       </button>
-      <p role="alert" className={error ? 'basis-full px-1 text-sm opacity-90' : 'sr-only'}>
+      <p role="alert" className={error ? 'text-soft basis-full px-1 text-sm' : 'sr-only'}>
         {error ? MESSAGES[error] : ''}
       </p>
     </>

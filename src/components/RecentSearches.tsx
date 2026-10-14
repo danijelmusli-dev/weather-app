@@ -1,6 +1,7 @@
 import { History } from 'lucide-react'
-import { flagEmoji, placeLabel } from '../lib/place'
+import { placeLabel } from '../lib/place'
 import type { Place } from '../lib/schemas'
+import { CountryBadge } from './CountryBadge'
 
 interface RecentSearchesProps {
   places: Place[]
@@ -14,17 +15,14 @@ export function RecentSearches({ places, onSelect, onClear }: RecentSearchesProp
   return (
     <section aria-labelledby="recent-heading">
       <div className="mb-2 flex items-center justify-between">
-        <h2
-          id="recent-heading"
-          className="flex items-center gap-1.5 text-sm font-semibold uppercase tracking-wide opacity-80"
-        >
-          <History aria-hidden className="size-4" />
+        <h2 id="recent-heading" className="text-soft flex items-center gap-1.5 text-sm font-medium">
+          <History aria-hidden className="size-4" strokeWidth={1.75} />
           Recent
         </h2>
         <button
           type="button"
           onClick={onClear}
-          className="rounded text-sm underline opacity-80 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-white"
+          className="text-soft rounded px-1 text-sm underline underline-offset-4 hover:text-white"
         >
           Clear
         </button>
@@ -35,9 +33,9 @@ export function RecentSearches({ places, onSelect, onClear }: RecentSearchesProp
             <button
               type="button"
               onClick={() => onSelect(place)}
-              className="flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-sm ring-1 ring-white/20 hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-white"
+              className="glass-chip flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm transition-colors hover:bg-white/10"
             >
-              <span aria-hidden>{flagEmoji(place.country_code)}</span>
+              <CountryBadge code={place.country_code} />
               {placeLabel(place)}
             </button>
           </li>

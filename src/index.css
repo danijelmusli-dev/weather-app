@@ -1,6 +1,398 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/inter';
+@import '@fontsource-variable/figtree';
+@import '@fontsource-variable/bricolage-grotesque';
+
+/*
+ * Registered custom properties so the sky can cross-fade when the weather changes.
+ * Browsers without @property simply switch instantly.
+ */
+@property --sky-top {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #232a68;
+}
+@property --sky-bottom {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #9c4466;
+}
+@property --glass-tint {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #120f2e;
+}
+@property --glass-alpha {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0.54;
+}
+@property --glow-x {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 78%;
+}
+@property --glow-y {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 34%;
+}
+@property --glow-opacity {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
 
 @theme {
-  --font-sans: 'Inter Variable', system-ui, sans-serif;
+  --font-sans: 'Figtree Variable', system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', 'Figtree Variable', system-ui, sans-serif;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:root {
+  color-scheme: dark;
+  /* Fallbacks until the sky variables are applied by the app. */
+  --glow-rgb: 255 180 138;
+}
+
+/* Browser surfaces that would otherwise ship with defaults. */
+html {
+  background: #232a68;
+}
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: #fff;
+  caret-color: #fff;
+  -webkit-font-smoothing: antialiased;
+}
+::selection {
+  background: rgb(255 255 255 / 0.32);
+  color: #fff;
+}
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.4) transparent;
+}
+:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+button,
+[role='option'] {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ---------- Text ---------- */
+
+@utility text-soft {
+  /* 86% white: the lowest opacity that still clears AA on every sky (see sky.test.ts). */
+  color: rgb(255 255 255 / 0.86);
+}
+@utility tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Glass ---------- */
+
+@utility glass {
+  position: relative;
+  background-color: color-mix(
+    in srgb,
+    var(--glass-tint) calc(var(--glass-alpha) * 100%),
+    transparent
+  );
+  /* The 12% white sheen is accounted for in the contrast test. */
+  background-image: linear-gradient(
+    160deg,
+    rgb(255 255 255 / 0.12),
+    rgb(255 255 255 / 0.03) 45%,
+    transparent
+  );
+  -webkit-backdrop-filter: blur(28px) saturate(150%);
+  backdrop-filter: blur(28px) saturate(150%);
+  border: 1px solid rgb(255 255 255 / 0.2);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.28),
+    0 2px 6px rgb(0 0 0 / 0.18),
+    0 32px 64px -28px rgb(0 0 0 / 0.55);
+}
+
+/* Small floating controls sit straight on the sky, so their glass is denser. */
+@utility glass-chip {
+  position: relative;
+  background-color: color-mix(
+    in srgb,
+    var(--glass-tint) calc(min(var(--glass-alpha) + 0.2, 0.85) * 100%),
+    transparent
+  );
+  background-image: linear-gradient(160deg, rgb(255 255 255 / 0.12), transparent 60%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid rgb(255 255 255 / 0.2);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    0 10px 24px -12px rgb(0 0 0 / 0.5);
+}
+
+/* Without backdrop-filter the glass cannot blur what is behind it, so it turns more opaque. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass,
+  .glass-chip {
+    background-color: color-mix(in srgb, var(--glass-tint) 88%, transparent);
+  }
+}
+
+/* ---------- Sky ---------- */
+
+.sky {
+  background-color: var(--sky-bottom);
+  transition:
+    --sky-top 1.6s var(--ease-out-expo),
+    --sky-bottom 1.6s var(--ease-out-expo),
+    --glass-tint 1.6s var(--ease-out-expo),
+    --glass-alpha 1.6s var(--ease-out-expo),
+    --glow-x 2.4s var(--ease-out-expo),
+    --glow-y 2.4s var(--ease-out-expo),
+    --glow-opacity 1.6s var(--ease-out-expo);
+}
+
+.sky-layers {
+  background-image: linear-gradient(to bottom, var(--sky-top), var(--sky-bottom));
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Sun or moon: a soft halo plus a small core, travelling the real sunrise-to-sunset arc. */
+.sky-glow {
+  position: absolute;
+  inset: 0;
+  opacity: var(--glow-opacity);
+  background-image:
+    radial-gradient(
+      circle at var(--glow-x) var(--glow-y),
+      rgb(var(--glow-rgb) / 0.95) 0 1.6rem,
+      transparent 2.4rem
+    ),
+    radial-gradient(
+      circle at var(--glow-x) var(--glow-y),
+      rgb(var(--glow-rgb) / 0.45),
+      transparent 22rem
+    );
+}
+
+/* Stars */
+.sky-stars,
+.sky-stars::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+  -webkit-mask-image: linear-gradient(to bottom, #000 35%, transparent 85%);
+  mask-image: linear-gradient(to bottom, #000 35%, transparent 85%);
+}
+.sky-stars {
+  background-image:
+    radial-gradient(1px 1px at 23px 41px, #fff, transparent 60%),
+    radial-gradient(1.5px 1.5px at 91px 123px, #fff, transparent 60%),
+    radial-gradient(1px 1px at 157px 67px, #fff, transparent 60%),
+    radial-gradient(1px 1px at 211px 189px, #fff, transparent 60%),
+    radial-gradient(1.5px 1.5px at 271px 29px, #fff, transparent 60%),
+    radial-gradient(1px 1px at 331px 151px, #fff, transparent 60%);
+  background-size: 360px 220px;
+  animation: twinkle 7s ease-in-out infinite alternate;
+}
+.sky-stars::after {
+  background-image:
+    radial-gradient(1px 1px at 61px 83px, #fff, transparent 60%),
+    radial-gradient(1px 1px at 141px 19px, #fff, transparent 60%),
+    radial-gradient(1.5px 1.5px at 197px 141px, #fff, transparent 60%),
+    radial-gradient(1px 1px at 301px 97px, #fff, transparent 60%);
+  background-size: 313px 197px;
+  animation: twinkle 11s ease-in-out -4s infinite alternate;
+}
+
+/* Clouds: blurred blobs drifting at different depths. */
+.sky-cloud {
+  position: absolute;
+  left: -45vw;
+  width: 55vw;
+  height: 26vh;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 255 255 / 0.3), transparent);
+  filter: blur(26px);
+  animation: drift 120s linear infinite;
+}
+.sky-cloud:nth-child(1) {
+  top: 6%;
+  animation-duration: 140s;
+  animation-delay: -30s;
+}
+.sky-cloud:nth-child(2) {
+  top: 34%;
+  width: 70vw;
+  height: 30vh;
+  animation-duration: 105s;
+  animation-delay: -75s;
+  opacity: 0.8;
+}
+.sky-cloud:nth-child(3) {
+  top: 62%;
+  animation-duration: 165s;
+  animation-delay: -110s;
+  opacity: 0.6;
+}
+[data-sky$='-night'] .sky-cloud,
+[data-sky='idle'] .sky-cloud {
+  background: radial-gradient(closest-side, rgb(190 205 235 / 0.16), transparent);
+}
+
+/* Rain: individual drops, each with its own length, speed and delay (see WeatherBackground). */
+.sky-rain {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.sky-drop {
+  position: absolute;
+  top: -60px;
+  width: 1.5px;
+  height: var(--len);
+  background-image: linear-gradient(to bottom, transparent, rgb(255 255 255 / 0.42));
+  transform: skewX(-9deg);
+  will-change: transform;
+  animation: drop var(--dur) linear var(--delay) infinite;
+}
+
+/* Snow: individual flakes with their own size, speed and sideways drift. */
+.sky-snow {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.sky-flake {
+  position: absolute;
+  top: -12px;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: #fff;
+  will-change: transform;
+  animation: flake var(--dur) linear var(--delay) infinite;
+}
+
+/* Fog: two wide veils breathing sideways. */
+.sky-fog {
+  position: absolute;
+  inset: 0;
+}
+.sky-fog i {
+  position: absolute;
+  inset: 10% -20%;
+  background: radial-gradient(50% 32% at 35% 55%, rgb(255 255 255 / 0.28), transparent);
+  filter: blur(30px);
+  animation: sway 38s ease-in-out infinite alternate;
+}
+.sky-fog i:nth-child(2) {
+  inset: 35% -20% -5%;
+  background: radial-gradient(45% 30% at 65% 50%, rgb(255 255 255 / 0.22), transparent);
+  animation-duration: 52s;
+  animation-direction: alternate-reverse;
+}
+
+/* Storm: a faint, slow flash. At most two per cycle and never above 10% opacity. */
+.sky-storm {
+  position: absolute;
+  inset: 0;
+  background: #cfd8ff;
+  opacity: 0;
+  animation: flash 13s linear infinite;
+}
+
+/* ---------- Motion ---------- */
+
+/* Content rises in once, staggered; visible by default if animation is unavailable. */
+.rise {
+  animation: rise 0.7s var(--ease-out-expo) backwards;
+  animation-delay: calc(var(--i, 0) * 80ms);
+}
+
+.shimmer {
+  background-color: rgb(255 255 255 / 0.14);
+  animation: pulse-soft 1.8s ease-in-out infinite;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes pulse-soft {
+  50% {
+    opacity: 0.55;
+  }
+}
+@keyframes twinkle {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes drift {
+  to {
+    transform: translateX(210vw);
+  }
+}
+@keyframes sway {
+  to {
+    transform: translateX(9%);
+  }
+}
+@keyframes drop {
+  to {
+    transform: translateY(115vh) skewX(-9deg);
+  }
+}
+@keyframes flake {
+  to {
+    transform: translate3d(var(--sway), 112vh, 0);
+  }
+}
+@keyframes flash {
+  0%,
+  91%,
+  100% {
+    opacity: 0;
+  }
+  92% {
+    opacity: 0.1;
+  }
+  93.5% {
+    opacity: 0;
+  }
+  95% {
+    opacity: 0.06;
+  }
+  96.5% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Still rain, just not falling: drops rest at their own scattered heights. */
+  .sky-drop,
+  .sky-flake {
+    top: var(--rest);
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
 }

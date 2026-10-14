@@ -58,3 +58,5 @@ export function useWeather(coords: Coordinates | null) {
     retry,
   }
 }
+
+export type WeatherResult = ReturnType<typeof useWeather>
