@@ -31,11 +31,10 @@ export function particlesFor(c: WeatherCase): ParticlePlan {
 
   switch (key) {
     case 'clear.pleasant':
-      specs.push(night ? spec('stars', 110) : spec('motes', 26))
+      if (night) specs.push(spec('stars', 110))
       break
     case 'clear.dry':
-      specs.push(night ? spec('stars', 90) : spec('pollen', 46))
-      if (night) specs.push(spec('fireflies', 22))
+      if (night) specs.push(spec('stars', 90), spec('fireflies', 22))
       break
     case 'clear.hot':
       specs.push(night ? spec('stars', 100) : spec('heat', 34))
@@ -48,8 +47,8 @@ export function particlesFor(c: WeatherCase): ParticlePlan {
     case 'partly-cloudy.fair':
     case 'partly-cloudy.chilly':
     case 'partly-cloudy.muggy':
-      specs.push(spec('clouds', 5))
-      specs.push(night ? spec('stars', 60) : spec('motes', 14))
+      specs.push(spec('clouds', Math.max(3, Math.round(c.cloudCover / 10))))
+      if (night) specs.push(spec('stars', 60))
       break
 
     case 'overcast.gray':
@@ -107,6 +106,11 @@ export function particlesFor(c: WeatherCase): ParticlePlan {
     case 'storm.hail':
       specs.push(spec('clouds', 5), spec('hail', 70), spec('lightning', 1))
       break
+  }
+
+  // A clear sky only shows the clouds the forecast really has: none under 10% cover.
+  if (c.type === 'clear' && c.cloudCover >= 10) {
+    specs.push(spec('clouds', Math.max(1, Math.round(c.cloudCover / 12))))
   }
 
   // Wind: gust lines from "windy" up, plus leaves where there is nothing falling from the sky.

@@ -41,9 +41,14 @@ export function DayTiles({ days, units, className = '' }: DayTilesProps) {
               }`}
             >
               <span className="font-medium">{formatWeekday(day.date, i)}</span>
-              <Icon aria-hidden className="size-9" strokeWidth={1.4} />
+              <Icon
+                aria-hidden
+                className={`icon-${info.motion} size-9`}
+                strokeWidth={1.4}
+                style={{ '--i': i } as CSSProperties}
+              />
               <span className="text-soft tnum flex items-center gap-0.5 text-xs">
-                <Droplet aria-hidden className="size-3" />
+                <Droplet aria-hidden className="icon-drop size-3" />
                 <span className="sr-only">Chance of precipitation </span>
                 {formatPercent(day.precipitationProbability)}
               </span>

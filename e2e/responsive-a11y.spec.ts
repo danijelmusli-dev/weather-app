@@ -186,9 +186,24 @@ test.describe('accessibility (axe, real browser)', () => {
     const weathers: [string, Record<string, number>][] = [
       [
         'pleasant day',
-        { weather_code: 0, is_day: 1, temperature_2m: 22, relative_humidity_2m: 55 },
+        {
+          weather_code: 0,
+          is_day: 1,
+          temperature_2m: 22,
+          relative_humidity_2m: 55,
+          cloud_cover: 45,
+        },
       ],
-      ['dry day', { weather_code: 0, is_day: 1, temperature_2m: 25, relative_humidity_2m: 25 }],
+      [
+        'dry day, cloudless',
+        {
+          weather_code: 0,
+          is_day: 1,
+          temperature_2m: 25,
+          relative_humidity_2m: 25,
+          cloud_cover: 0,
+        },
+      ],
       ['clear night', { weather_code: 0, is_day: 0 }],
       ['fog', { weather_code: 45, is_day: 1 }],
       ['drizzle', { weather_code: 53, is_day: 1 }],
@@ -203,7 +218,9 @@ test.describe('accessibility (axe, real browser)', () => {
       const page = await context.newPage()
       await load(page, current)
       const { painted, hash } = await canvasFingerprint(page)
-      expect(painted, name).toBeGreaterThan(20)
+      // A cloudless sunny day is deliberately empty: just sky and sun.
+      if (name.includes('cloudless')) expect(painted, name).toBe(0)
+      else expect(painted, name).toBeGreaterThan(20)
       hashes.set(name, String(hash))
       await context.close()
     }

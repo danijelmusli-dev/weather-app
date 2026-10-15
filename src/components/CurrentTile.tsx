@@ -39,7 +39,7 @@ export function CurrentTile({ target, units, weather, className = '' }: CurrentT
     return (
       <section aria-labelledby="current-heading" className={`${tile} ${className}`} style={at}>
         <div className="flex h-full flex-col justify-center gap-4">
-          <CloudSun aria-hidden className="float size-20" strokeWidth={1.2} />
+          <CloudSun aria-hidden className="icon-cloud size-20" strokeWidth={1.2} />
           <h2
             id="current-heading"
             className="font-display text-4xl font-medium tracking-tight text-balance"
@@ -77,7 +77,7 @@ export function CurrentTile({ target, units, weather, className = '' }: CurrentT
     return (
       <section aria-labelledby="current-heading" className={`${tile} ${className}`} style={at}>
         <div role="alert" className="flex h-full flex-col justify-center gap-4">
-          <CloudOff aria-hidden className="float size-16" strokeWidth={1.2} />
+          <CloudOff aria-hidden className="icon-cloud size-16" strokeWidth={1.2} />
           <h2 id="current-heading" className="font-display text-2xl font-medium tracking-tight">
             {target.label}
           </h2>
@@ -118,7 +118,7 @@ export function CurrentTile({ target, units, weather, className = '' }: CurrentT
           <p
             key={temperature}
             aria-label="Temperature"
-            className="roll font-display tnum text-[clamp(4.75rem,19vw,6rem)] leading-[0.88] font-light tracking-[-0.03em]"
+            className="roll font-display tnum text-[clamp(4.75rem,19vw,6rem)] leading-[0.88] font-medium tracking-[-0.03em]"
           >
             {temperature}
           </p>
@@ -129,7 +129,11 @@ export function CurrentTile({ target, units, weather, className = '' }: CurrentT
           </p>
           <p className="sr-only">Wind from the {compassPoint(current.windDirection)}</p>
         </div>
-        <Icon aria-hidden className="float size-24 shrink-0 sm:size-28" strokeWidth={1.2} />
+        <Icon
+          aria-hidden
+          className={`icon-${info.motion} size-24 shrink-0 sm:size-28`}
+          strokeWidth={1.2}
+        />
       </div>
     </section>
   )

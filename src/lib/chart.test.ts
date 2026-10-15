@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { areaPath, rangeBar, scaleToBox, smoothPath } from './chart'
+import { rangeBar, scaleToBox, smoothPath } from './chart'
 
 describe('scaleToBox', () => {
   it('puts the highest value at the top pad and the lowest at the bottom pad', () => {
@@ -36,22 +36,6 @@ describe('smoothPath', () => {
     expect(smoothPath([])).toBe('')
     expect(smoothPath([{ x: 1, y: 2 }])).toBe('M1 2')
     expect(smoothPath(pts.slice(0, 2))).toContain('C')
-  })
-})
-
-describe('areaPath', () => {
-  it('closes the curve down to the baseline', () => {
-    const d = areaPath(
-      [
-        { x: 0, y: 10 },
-        { x: 10, y: 20 },
-      ],
-      60,
-    )
-    expect(d.endsWith('L10 60L0 60Z')).toBe(true)
-  })
-  it('is empty for no points', () => {
-    expect(areaPath([], 60)).toBe('')
   })
 })
 

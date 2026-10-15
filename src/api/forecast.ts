@@ -14,6 +14,7 @@ const CURRENT_FIELDS = [
   'wind_speed_10m',
   'wind_direction_10m',
   'precipitation',
+  'cloud_cover',
 ]
 const HOURLY_FIELDS = ['temperature_2m', 'weather_code', 'precipitation_probability', 'is_day']
 const DAILY_FIELDS = [
@@ -74,6 +75,7 @@ export function toForecast(data: ForecastResponse): Forecast {
       windSpeed: current.wind_speed_10m,
       windDirection: current.wind_direction_10m,
       precipitation: current.precipitation,
+      cloudCover: current.cloud_cover,
     },
     hourly: hourly.time.slice(start, start + HOURLY_COUNT).map((time, i) => ({
       time,

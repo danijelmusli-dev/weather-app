@@ -39,7 +39,7 @@ test.describe('units', () => {
 test.describe('recent searches', () => {
   const places = [1, 2, 3, 4, 5, 6, 7].map((id) => placeNamed(id, `Town${id}`))
 
-  test('records picks newest-first, caps at five, persists, re-selects and clears', async ({
+  test('records picks newest-first, persists, opens the full list, re-selects and clears', async ({
     page,
   }) => {
     await mockApis(page, { places })
@@ -49,32 +49,46 @@ test.describe('recent searches', () => {
     for (let i = 0; i < 7; i++) await search(page, 'Town', i)
 
     const recent = page.getByRole('region', { name: 'Recent' })
-    const chips = recent.getByRole('button').filter({ hasNotText: /^Clear$/ })
-    await expect(chips).toHaveCount(5)
-    await expect(chips.first()).toContainText('Town7')
-    await expect(chips.last()).toContainText('Town3')
+    const tab = recent.getByRole('button', { name: /^Recent/ })
+    const pills = recent
+      .getByRole('listitem')
+      .getByRole('button')
+      .filter({ hasNotText: /^(Clear|Recent)/ })
+    await expect(pills).toHaveCount(3) // the newest three stay one tap away
+    await expect(pills.first()).toContainText('Town7')
+    await expect(pills.last()).toContainText('Town5')
+
+    // The tab opens the whole history, newest first.
+    await expect(tab).toHaveAttribute('aria-expanded', 'false')
+    await tab.click()
+    const all = page.getByLabel('All recent searches')
+    await expect(all).toBeVisible()
+    await expect(all.getByRole('button')).toHaveCount(7)
+    await expect(all.getByRole('button').first()).toContainText('Town7')
+    await expect(all.getByRole('button').last()).toContainText('Town1')
+    await page.keyboard.press('Escape')
+    await expect(all).toBeHidden()
 
     await page.reload()
-    await expect(
-      page
-        .getByRole('region', { name: 'Recent' })
-        .getByRole('button')
-        .filter({ hasNotText: /^Clear$/ }),
-    ).toHaveCount(5)
-
     await page
       .getByRole('region', { name: 'Recent' })
-      .getByRole('button', { name: /Town4/ })
+      .getByRole('button', { name: /^Recent/ })
       .click()
-    await expect(page.getByRole('heading', { level: 2, name: /Town4/ })).toBeVisible()
-    await expect(page.getByRole('combobox')).toHaveValue(/Town4/)
+    await expect(page.getByLabel('All recent searches').getByRole('button')).toHaveCount(7)
+
+    // An older place chosen from the tab loads and moves to the front.
+    await page.getByLabel('All recent searches').getByRole('button', { name: /Town2/ }).click()
+    await expect(page.getByRole('heading', { level: 2, name: /Town2/ })).toBeVisible()
+    await expect(page.getByRole('combobox')).toHaveValue(/Town2/)
+    await expect(page.getByLabel('All recent searches')).toBeHidden()
     await expect(
       page
         .getByRole('region', { name: 'Recent' })
+        .getByRole('listitem')
         .getByRole('button')
-        .filter({ hasNotText: /^Clear$/ })
+        .filter({ hasNotText: /^(Clear|Recent)/ })
         .first(),
-    ).toContainText('Town4')
+    ).toContainText('Town2')
 
     await page.getByRole('button', { name: 'Clear' }).click()
     await expect(page.getByRole('region', { name: 'Recent' })).toHaveCount(0)
@@ -90,7 +104,7 @@ test.describe('recent searches', () => {
       page
         .getByRole('region', { name: 'Recent' })
         .getByRole('button')
-        .filter({ hasNotText: /^Clear$/ }),
+        .filter({ hasNotText: /^(Clear|Recent)/ }),
     ).toHaveCount(1)
   })
 
@@ -121,7 +135,7 @@ test.describe('recent searches', () => {
       page
         .getByRole('region', { name: 'Recent' })
         .getByRole('button')
-        .filter({ hasNotText: /^Clear$/ }),
+        .filter({ hasNotText: /^(Clear|Recent)/ }),
     ).toHaveCount(1)
     await page.getByRole('button', { name: /°F/ }).click()
     await expect(page.getByLabel('Temperature')).not.toHaveText('13°')

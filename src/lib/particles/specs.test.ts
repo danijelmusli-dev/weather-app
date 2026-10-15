@@ -24,7 +24,10 @@ describe('every weather has its own particles', () => {
           for (const humidity of [20, 90]) {
             const c = classifyWeather({ ...calm, code, isDay, temperature, humidity })
             expect((SITUATIONS[c.type] as readonly string[]).includes(c.situation)).toBe(true)
-            expect(particlesFor(c).specs.length, `${c.type}.${c.situation}`).toBeGreaterThan(0)
+
+            if (c.type !== 'clear' || !isDay) {
+              expect(particlesFor(c).specs.length, `${c.type}.${c.situation}`).toBeGreaterThan(0)
+            }
           }
         }
       }
@@ -32,8 +35,7 @@ describe('every weather has its own particles', () => {
   })
 
   it('uses a distinct signature effect per weather type', () => {
-    expect(kinds({ code: 0, temperature: 22, humidity: 55 })).toContain('motes')
-    expect(kinds({ code: 0, temperature: 24, humidity: 25 })).toContain('pollen')
+    expect(kinds({ code: 0, temperature: 22, humidity: 55, cloudCover: 40 })).toContain('clouds')
     expect(kinds({ code: 0, temperature: 35 })).toContain('heat')
     expect(kinds({ code: 0, temperature: -5 })).toContain('frost')
     expect(kinds({ code: 0, isDay: false })).toContain('stars')
@@ -90,5 +92,26 @@ describe('wind', () => {
     expect(windFor({ windSpeed: 30, windDirection: 90 }).dir).toBeCloseTo(-1)
     expect(windFor({ windSpeed: 200, windDirection: 0 }).strength).toBe(1)
     expect(windFor({ windSpeed: 0, windDirection: 0 }).strength).toBe(0)
+  })
+})
+
+describe('sunny skies carry only the clouds the forecast has', () => {
+  it('keeps a sky with under 10% cover completely clear by day', () => {
+    for (const humidity of [20, 60]) {
+      for (const temperature of [5, 20]) {
+        expect(kinds({ code: 0, isDay: true, cloudCover: 3, temperature, humidity })).toEqual([])
+      }
+    }
+  })
+  it('draws more clouds as the cover grows, and never circles of light', () => {
+    const count = (cloudCover: number) =>
+      plan({ code: 0, cloudCover }).specs.find((s) => s.kind === 'clouds')?.count ?? 0
+    expect(count(10)).toBeGreaterThan(0)
+    expect(count(60)).toBeGreaterThan(count(10))
+    expect(kinds({ code: 0, cloudCover: 40 })).not.toContain('motes' as ParticleKind)
+  })
+  it('falls back to the weather code when the cover is missing', () => {
+    expect(kinds({ code: 0 })).toEqual([])
+    expect(kinds({ code: 1 })).toContain('clouds')
   })
 })

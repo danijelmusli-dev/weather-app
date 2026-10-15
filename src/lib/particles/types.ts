@@ -1,7 +1,5 @@
 /** One distinct effect per kind of weather (see specs.ts for which weather uses which). */
 export type ParticleKind =
-  | 'motes' // sunny: soft light motes drifting up
-  | 'pollen' // sunny and dry: tiny seeds wandering sideways
   | 'fireflies' // dry nights: blinking warm dots
   | 'heat' // hot: warm orbs rising and fading
   | 'frost' // frosty: glinting four-point sparkles

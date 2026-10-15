@@ -16,7 +16,8 @@
     "weather_code": "wmo code",
     "wind_speed_10m": "km/h",
     "wind_direction_10m": "°",
-    "precipitation": "mm"
+    "precipitation": "mm",
+    "cloud_cover": "%"
   },
   "current": {
     "time": "2026-10-14T20:15",
@@ -28,7 +29,8 @@
     "weather_code": 2,
     "wind_speed_10m": 3.4,
     "wind_direction_10m": 342,
-    "precipitation": 0.0
+    "precipitation": 0.0,
+    "cloud_cover": 75
   },
   "hourly_units": {
     "time": "iso8601",

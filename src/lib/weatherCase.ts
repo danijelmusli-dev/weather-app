@@ -41,6 +41,8 @@ export interface WeatherConditions {
   windDirection: number
   /** % */
   humidity: number
+  /** % of the sky covered by cloud. Worked out from the code when the API gave none. */
+  cloudCover?: number
 }
 
 export interface WeatherCase {
@@ -51,7 +53,12 @@ export interface WeatherCase {
   tempBand: TempBand
   windSpeed: number
   windDirection: number
+  /** % of the sky covered by cloud. */
+  cloudCover: number
 }
+
+/** Rough cover for a WMO code, for when the real figure is missing. */
+const COVER_BY_CODE: Record<number, number> = { 0: 0, 1: 15, 2: 50, 3: 100 }
 
 export function windLevel(kmh: number): WindLevel {
   if (kmh < 20) return 'calm'
@@ -173,5 +180,6 @@ export function classifyWeather(c: WeatherConditions): WeatherCase {
     tempBand: band,
     windSpeed: c.windSpeed,
     windDirection: c.windDirection,
+    cloudCover: c.cloudCover ?? COVER_BY_CODE[c.code] ?? 100,
   }
 }
