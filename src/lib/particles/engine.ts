@@ -157,71 +157,6 @@ const wrapX = (p: Particle, width: number, margin: number) => {
 
 // ---------- the effects ----------
 
-const motes: Handler = {
-  spawn(p, sys, rng, initial) {
-    p.x = range(rng, 0, sys.width)
-    p.y = initial ? range(rng, 0, sys.height) : sys.height + 12
-    p.vy = -range(rng, 6, 16)
-    p.vx = range(rng, -4, 4) + drift(sys.wind) * 30
-    p.size = range(rng, 2, 6)
-    p.alpha = range(rng, 0.25, 0.7)
-    p.phase = range(rng, 0, TAU)
-  },
-  step(p, dt, sys, rng) {
-    p.x += (p.vx + Math.sin(sys.time * 0.7 + p.phase) * 6) * dt
-    p.y += p.vy * dt
-    if (p.y < -12) motes.spawn(p, sys, rng, false, { kind: 'motes', count: 0 })
-    wrapX(p, sys.width, 12)
-  },
-  draw(ctx, layer, sys, style) {
-    ctx.globalCompositeOperation = 'lighter'
-    for (const p of layer.particles) {
-      const pulse = 0.55 + 0.45 * Math.sin(sys.time * 0.8 + p.phase)
-      glow(ctx, p.x, p.y, p.size * 3.2, style.accent, p.alpha * pulse)
-    }
-  },
-}
-
-const pollen: Handler = {
-  spawn(p, sys, rng, initial) {
-    p.x = initial ? range(rng, 0, sys.width) : -10
-    p.y = range(rng, 0, sys.height)
-    p.vx = range(rng, 8, 22) + Math.abs(drift(sys.wind)) * 70
-    p.vy = range(rng, -4, 6)
-    p.aux = rng() // above 0.85 it is a dandelion seed with fluff
-    p.size = p.aux > 0.85 ? range(rng, 3, 5) : range(rng, 0.8, 2.2)
-    p.alpha = range(rng, 0.4, 0.85)
-    p.phase = range(rng, 0, TAU)
-  },
-  step(p, dt, sys) {
-    p.x += p.vx * dt * driftDir(sys.wind)
-    p.y += (p.vy + Math.sin(sys.time * 1.3 + p.phase) * 10) * dt
-    wrapX(p, sys.width, 12)
-    if (p.y < -10) p.y = sys.height + 10
-    if (p.y > sys.height + 10) p.y = -10
-  },
-  draw(ctx, layer, sys) {
-    for (const p of layer.particles) {
-      ctx.fillStyle = rgba(255, 247, 190, p.alpha)
-      if (p.aux > 0.85) {
-        ctx.strokeStyle = rgba(255, 252, 225, p.alpha * 0.8)
-        ctx.lineWidth = 0.6
-        const spin = sys.time * 0.5 + p.phase
-        for (let i = 0; i < 6; i++) {
-          const a = spin + (i * TAU) / 6
-          ctx.beginPath()
-          ctx.moveTo(p.x, p.y)
-          ctx.lineTo(p.x + Math.cos(a) * p.size * 2.2, p.y + Math.sin(a) * p.size * 2.2)
-          ctx.stroke()
-        }
-      }
-      ctx.beginPath()
-      ctx.arc(p.x, p.y, p.size * 0.6, 0, TAU)
-      ctx.fill()
-    }
-  },
-}
-
 const fireflies: Handler = {
   spawn(p, sys, rng) {
     p.x = range(rng, 0, sys.width)
@@ -736,8 +671,6 @@ const leaves: Handler = {
 }
 
 export const HANDLERS: Record<ParticleKind, Handler> = {
-  motes,
-  pollen,
   fireflies,
   heat,
   frost,

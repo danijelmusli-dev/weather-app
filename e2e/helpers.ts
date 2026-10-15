@@ -53,6 +53,7 @@ export function forecastBody(current: Record<string, number> = {}) {
       wind_speed_10m: 3.4,
       wind_direction_10m: 342,
       precipitation: 0,
+      cloud_cover: 40,
       ...current,
     },
     hourly: {

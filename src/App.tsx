@@ -54,6 +54,7 @@ function caseFor(forecast: Forecast | null): WeatherCase {
     windSpeed: current.windSpeed,
     windDirection: current.windDirection,
     humidity: current.humidity,
+    cloudCover: current.cloudCover,
   })
 }
 

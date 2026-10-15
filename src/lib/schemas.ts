@@ -40,6 +40,7 @@ export const forecastResponseSchema = z.object({
     wind_speed_10m: num.min(0),
     wind_direction_10m: num.min(0).max(360),
     precipitation: num.min(0),
+    cloud_cover: num.min(0).max(100),
   }),
   hourly: z.object({
     time: z.array(localDateTime),
@@ -71,6 +72,8 @@ export interface CurrentConditions {
   windSpeed: number
   windDirection: number
   precipitation: number
+  /** % of the sky covered by cloud. */
+  cloudCover: number
 }
 
 export interface HourlyPoint {
