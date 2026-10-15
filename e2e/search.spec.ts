@@ -23,9 +23,7 @@ test.describe('place search', () => {
     await mockApis(page, { places: [zagreb, zagrebSerbia] })
     await page.goto('/')
 
-    await page.keyboard.press('Tab') // first focusable control is the unit toggle
-    await page.keyboard.press('Tab')
-    await page.keyboard.press('Tab')
+    await page.keyboard.press('Tab') // the search field is the first control on the page
     const input = page.getByRole('combobox')
     await expect(input).toBeFocused()
 

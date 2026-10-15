@@ -58,13 +58,18 @@ test.describe('recent searches', () => {
     for (let i = 0; i < 7; i++) await search(page, 'Town', i)
 
     const recent = page.getByRole('region', { name: 'Recent' })
-    const chips = recent.getByRole('listitem')
+    const chips = recent.getByRole('button').filter({ hasNotText: /^Clear$/ })
     await expect(chips).toHaveCount(5)
     await expect(chips.first()).toContainText('Town7')
     await expect(chips.last()).toContainText('Town3')
 
     await page.reload()
-    await expect(page.getByRole('region', { name: 'Recent' }).getByRole('listitem')).toHaveCount(5)
+    await expect(
+      page
+        .getByRole('region', { name: 'Recent' })
+        .getByRole('button')
+        .filter({ hasNotText: /^Clear$/ }),
+    ).toHaveCount(5)
 
     await page
       .getByRole('region', { name: 'Recent' })
@@ -73,7 +78,11 @@ test.describe('recent searches', () => {
     await expect(page.getByRole('heading', { level: 2, name: /Town4/ })).toBeVisible()
     await expect(page.getByRole('combobox')).toHaveValue(/Town4/)
     await expect(
-      page.getByRole('region', { name: 'Recent' }).getByRole('listitem').first(),
+      page
+        .getByRole('region', { name: 'Recent' })
+        .getByRole('button')
+        .filter({ hasNotText: /^Clear$/ })
+        .first(),
     ).toContainText('Town4')
 
     await page.getByRole('button', { name: 'Clear' }).click()
@@ -86,7 +95,12 @@ test.describe('recent searches', () => {
     await page.goto('/')
     await search(page, 'Town', 0)
     await search(page, 'Town', 0)
-    await expect(page.getByRole('region', { name: 'Recent' }).getByRole('listitem')).toHaveCount(1)
+    await expect(
+      page
+        .getByRole('region', { name: 'Recent' })
+        .getByRole('button')
+        .filter({ hasNotText: /^Clear$/ }),
+    ).toHaveCount(1)
   })
 
   test('discards tampered stored places instead of rendering them', async ({ page }) => {
@@ -112,7 +126,12 @@ test.describe('recent searches', () => {
     await mockApis(page, { places })
     await page.goto('/')
     await search(page, 'Town', 0)
-    await expect(page.getByRole('region', { name: 'Recent' }).getByRole('listitem')).toHaveCount(1)
+    await expect(
+      page
+        .getByRole('region', { name: 'Recent' })
+        .getByRole('button')
+        .filter({ hasNotText: /^Clear$/ }),
+    ).toHaveCount(1)
     await page.getByRole('button', { name: /°F/ }).click()
     await expect(page.getByLabel('Temperature')).not.toHaveText('13°')
   })
