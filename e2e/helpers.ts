@@ -133,3 +133,24 @@ export async function recordCspViolations(page: Page) {
   })
   return () => page.evaluate(() => (window as unknown as { __violations: string[] }).__violations)
 }
+
+/**
+ * A forecast that is self-consistent, like a real API response: the hourly curve passes through
+ * the current temperature, each day's high and low come from that day's hourly values, and
+ * the day's icon matches the current weather. Use it wherever a screenshot is judged by eye.
+ */
+export function coherentBody(current: Record<string, number>, time: string) {
+  const body = forecastBody(current)
+  body.current.time = time
+  const hour = Number(time.slice(11, 13))
+  const shift = body.current.temperature_2m - body.hourly.temperature_2m[hour]
+  body.hourly.temperature_2m = body.hourly.temperature_2m.map((t) => t + shift)
+  const day = (d: number) => body.hourly.temperature_2m.slice(d * 24, d * 24 + 24)
+  body.daily.temperature_2m_max = body.daily.time.map((_, d) => Math.max(...day(d)))
+  body.daily.temperature_2m_min = body.daily.time.map((_, d) => Math.min(...day(d)))
+  body.hourly.weather_code = body.hourly.weather_code.map(() => body.current.weather_code)
+  body.daily.weather_code = body.daily.weather_code.map((c, i) =>
+    i === 0 ? body.current.weather_code : c,
+  )
+  return body
+}

@@ -7,18 +7,39 @@ import { mockGeolocation, PERMISSION_DENIED } from '../test/geolocation'
 import { zagreb } from '../test/msw/fixtures'
 import { makeForecastResponse } from '../test/msw/forecastFixture'
 import { server } from '../test/msw/server'
-import { LocateButton } from './LocateButton'
+import { LocateButton, LocationNotice } from './LocateButton'
 
 describe('LocateButton', () => {
   it('is busy and disabled while locating', () => {
-    render(<LocateButton status="locating" error={null} onClick={vi.fn()} />)
+    render(<LocateButton status="locating" onClick={vi.fn()} />)
     const button = screen.getByRole('button')
     expect(button).toBeDisabled()
     expect(button).toHaveAttribute('aria-busy', 'true')
   })
-  it('announces errors', () => {
-    render(<LocateButton status="error" error="denied" onClick={vi.fn()} />)
+  it('shows a pulse ring only while it works', () => {
+    const { rerender } = render(<LocateButton status="locating" onClick={vi.fn()} />)
+    expect(screen.getByRole('button')).toHaveClass('pulse-ring')
+    rerender(<LocateButton status="idle" onClick={vi.fn()} />)
+    expect(screen.getByRole('button')).not.toHaveClass('pulse-ring')
+    expect(screen.getByRole('button')).toBeEnabled()
+  })
+})
+
+describe('LocationNotice', () => {
+  it('announces each kind of location problem in plain words', () => {
+    const { rerender } = render(<LocationNotice error="denied" />)
     expect(screen.getByRole('alert')).toHaveTextContent('Location access was blocked')
+    rerender(<LocationNotice error="timeout" />)
+    expect(screen.getByRole('alert')).toHaveTextContent('took too long')
+    rerender(<LocationNotice error="unavailable" />)
+    expect(screen.getByRole('alert')).toHaveTextContent('could not be determined')
+    rerender(<LocationNotice error="unsupported" />)
+    expect(screen.getByRole('alert')).toHaveTextContent('does not support')
+  })
+  it('keeps an empty live region in the page so later changes are announced', () => {
+    render(<LocationNotice error={null} />)
+    expect(screen.getByRole('alert')).toBeEmptyDOMElement()
+    expect(screen.getByRole('alert')).toHaveClass('sr-only')
   })
 })
 

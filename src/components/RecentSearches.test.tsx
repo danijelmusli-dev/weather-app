@@ -22,7 +22,9 @@ describe('RecentSearches', () => {
     const user = userEvent.setup()
     render(<RecentSearches places={[zagreb, zagrebSerbia]} onSelect={onSelect} onClear={onClear} />)
     const list = within(screen.getByRole('region', { name: 'Recent' }))
-    expect(list.getAllByRole('listitem')).toHaveLength(2)
+    // a label, one pill per place, and Clear
+    expect(list.getAllByRole('listitem')).toHaveLength(4)
+    expect(list.getAllByRole('button')).toHaveLength(3)
     await user.click(list.getByRole('button', { name: /Central Serbia/ }))
     expect(onSelect).toHaveBeenCalledWith(zagrebSerbia)
     await user.click(list.getByRole('button', { name: 'Clear' }))
@@ -77,7 +79,7 @@ describe('recent searches in the app', () => {
     unmount()
     render(<App />)
     recent = within(screen.getByRole('region', { name: 'Recent' }))
-    expect(recent.getAllByRole('listitem')).toHaveLength(2)
+    expect(recent.getAllByRole('button').filter((b) => b.textContent !== 'Clear')).toHaveLength(2)
 
     // choosing a recent place loads it, fills the search box and moves it to the top
     await user.click(recent.getByRole('button', { name: /Grad Zagreb/ }))

@@ -36,7 +36,17 @@ test.describe('forecast', () => {
     await expect(hours).toHaveCount(24)
     await expect(hours.first()).toHaveAccessibleName(/^Now, /)
 
-    const days = page.getByRole('region', { name: '7-day forecast' }).getByRole('listitem')
+    const days = page.getByRole('region', { name: 'Daily forecast' }).getByRole('listitem')
+    // desktop shows five tall tiles; days six and seven are for the phone layout
+    await expect(days).toHaveCount(5)
+    await expect(days.first()).toContainText('Today')
+  })
+
+  test('phones get all seven days in one sideways-scrolling row', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await mockApis(page)
+    await searchZagreb(page)
+    const days = page.getByRole('region', { name: 'Daily forecast' }).getByRole('listitem')
     await expect(days).toHaveCount(7)
     await expect(days.first()).toContainText('Today')
     await expect(days.nth(5)).toContainText('-3°') // sub-zero low renders correctly
@@ -114,15 +124,15 @@ test.describe('forecast', () => {
         lat === 10 ? { weather_code: 0, is_day: 1 } : { weather_code: 73, is_day: 0 },
     })
     await page.goto('/')
-    await expect(page.locator('main')).toHaveAttribute('data-sky', 'idle')
+    await expect(page.locator('main')).toHaveAttribute('data-sky', 'clear.pleasant.day.calm')
 
     await page.getByRole('combobox').fill('Sun')
     await page.getByRole('option').first().click()
-    await expect(page.locator('main')).toHaveAttribute('data-sky', 'clear-day')
+    await expect(page.locator('main')).toHaveAttribute('data-sky', 'clear.pleasant.day.calm')
 
     await page.getByRole('combobox').fill('Snow')
     await page.getByRole('option').nth(1).click()
-    await expect(page.locator('main')).toHaveAttribute('data-sky', 'snow-night')
-    await expect(page.locator('.sky-flake').first()).toBeAttached()
+    await expect(page.locator('main')).toHaveAttribute('data-sky', 'snow.steady.night.calm')
+    await expect(page.locator('canvas.sky-canvas')).toBeVisible()
   })
 })

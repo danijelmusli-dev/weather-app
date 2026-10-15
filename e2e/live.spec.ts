@@ -17,8 +17,8 @@ test('real API: search a place and render its forecast', async ({ page }) => {
     page.getByRole('region', { name: 'Next 24 hours' }).getByRole('listitem'),
   ).toHaveCount(24)
   await expect(
-    page.getByRole('region', { name: '7-day forecast' }).getByRole('listitem'),
-  ).toHaveCount(7)
+    page.getByRole('region', { name: 'Daily forecast' }).getByRole('listitem'),
+  ).toHaveCount(5)
   await expect(page.getByText(/local time \(Europe\/Zagreb\)/)).toBeVisible()
   expect(errors).toEqual([])
 })

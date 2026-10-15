@@ -99,6 +99,15 @@ test.describe('accessibility (axe, real browser)', () => {
     ['rain at night', { weather_code: 63, is_day: 0 }],
     ['snow by day (lightest sky)', { weather_code: 73, is_day: 1 }],
     ['fog by day (lowest-contrast sky)', { weather_code: 45, is_day: 1 }],
+    [
+      'vibrant green: sunny and dry',
+      { weather_code: 0, is_day: 1, temperature_2m: 25, relative_humidity_2m: 25 },
+    ],
+    ['amber: heat', { weather_code: 0, is_day: 1, temperature_2m: 35, relative_humidity_2m: 30 }],
+    ['icy: frost', { weather_code: 0, is_day: 1, temperature_2m: -4 }],
+    ['dimmed grey: windy overcast', { weather_code: 3, is_day: 1, wind_speed_10m: 50 }],
+    ['thunderstorm at night', { weather_code: 95, is_day: 0 }],
+    ['clear night with a moon', { weather_code: 0, is_day: 0 }],
   ] as const) {
     test(`loaded forecast, ${name}, has no violations`, async ({ page }) => {
       await load(page, current)
@@ -118,48 +127,101 @@ test.describe('accessibility (axe, real browser)', () => {
 
   test('every interactive control shows a visible focus ring', async ({ page }) => {
     await load(page)
-    const controls = page.locator('button:visible, a:visible, input:visible')
+    const controls = page.locator(
+      'button:visible, a:visible, input:visible, [tabindex="0"]:visible',
+    )
     const count = await controls.count()
-    expect(count).toBeGreaterThan(4)
+    expect(count).toBeGreaterThan(5)
     for (let i = 0; i < count; i++) {
       const control = controls.nth(i)
       await control.focus()
-      const outline = await control.evaluate((el) => {
-        const s = getComputedStyle(el)
-        return { style: s.outlineStyle, width: parseFloat(s.outlineWidth) }
+      const ringed = await control.evaluate((el) => {
+        const visible = (node: Element) => {
+          const s = getComputedStyle(node)
+          return s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 2
+        }
+        // The search field rings its whole bar (:focus-within) instead of itself.
+        for (let node: Element | null = el; node; node = node.parentElement)
+          if (visible(node)) return true
+        return false
       })
-      expect(outline.style, await control.evaluate((el) => el.outerHTML.slice(0, 80))).not.toBe(
-        'none',
-      )
-      expect(outline.width).toBeGreaterThanOrEqual(2)
+      expect(ringed, await control.evaluate((el) => el.outerHTML.slice(0, 90))).toBe(true)
     }
   })
 
-  test('respects prefers-reduced-motion: nothing in the sky animates', async ({ browser }) => {
+  test('respects prefers-reduced-motion: nothing animates and the sky is a still picture', async ({
+    browser,
+  }) => {
     const context = await browser.newContext({ reducedMotion: 'reduce' })
     const page = await context.newPage()
     await load(page, { weather_code: 63, is_day: 0 })
     const animated = await page.evaluate(
       () =>
-        [...document.querySelectorAll('.sky-layers *, .rise')].filter(
+        [...document.querySelectorAll('*')].filter(
           (el) => getComputedStyle(el).animationName !== 'none',
         ).length,
     )
     expect(animated).toBe(0)
-    // the rain is still there, just resting
-    expect(await page.locator('.sky-drop').count()).toBeGreaterThan(0)
+
+    const first = await canvasFingerprint(page)
+    expect(first.painted).toBeGreaterThan(50) // the rain is there, just resting
+    await page.waitForTimeout(700)
+    expect((await canvasFingerprint(page)).hash).toBe(first.hash)
     await context.close()
   })
 
-  test('animates the sky when motion is allowed', async ({ browser }) => {
+  test('animates the weather when motion is allowed', async ({ browser }) => {
     const context = await browser.newContext({ reducedMotion: 'no-preference' })
     const page = await context.newPage()
     await load(page, { weather_code: 63, is_day: 0 })
-    const name = await page
-      .locator('.sky-drop')
-      .first()
-      .evaluate((el) => getComputedStyle(el).animationName)
-    expect(name).toBe('drop')
+    await page.waitForTimeout(1500) // entrance finished
+    const first = await canvasFingerprint(page)
+    expect(first.painted).toBeGreaterThan(50)
+    await page.waitForTimeout(500)
+    expect((await canvasFingerprint(page)).hash).not.toBe(first.hash)
     await context.close()
   })
+
+  test('every weather paints its own particles', async ({ browser }) => {
+    const weathers: [string, Record<string, number>][] = [
+      [
+        'pleasant day',
+        { weather_code: 0, is_day: 1, temperature_2m: 22, relative_humidity_2m: 55 },
+      ],
+      ['dry day', { weather_code: 0, is_day: 1, temperature_2m: 25, relative_humidity_2m: 25 }],
+      ['clear night', { weather_code: 0, is_day: 0 }],
+      ['fog', { weather_code: 45, is_day: 1 }],
+      ['drizzle', { weather_code: 53, is_day: 1 }],
+      ['rain', { weather_code: 63, is_day: 1 }],
+      ['snow', { weather_code: 73, is_day: 1, temperature_2m: -3 }],
+      ['hail storm', { weather_code: 96, is_day: 1 }],
+      ['gale', { weather_code: 3, is_day: 1, wind_speed_10m: 70 }],
+    ]
+    const hashes = new Map<string, string>()
+    for (const [name, current] of weathers) {
+      const context = await browser.newContext({ reducedMotion: 'reduce' })
+      const page = await context.newPage()
+      await load(page, current)
+      const { painted, hash } = await canvasFingerprint(page)
+      expect(painted, name).toBeGreaterThan(20)
+      hashes.set(name, String(hash))
+      await context.close()
+    }
+    expect(new Set(hashes.values()).size).toBe(weathers.length) // all visibly different
+  })
 })
+
+/** What the particle canvas currently shows: how many pixels are painted, and a hash of them. */
+async function canvasFingerprint(page: Page) {
+  return page.evaluate(() => {
+    const canvas = document.querySelector<HTMLCanvasElement>('canvas.sky-canvas')!
+    const data = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height).data
+    let painted = 0
+    let hash = 0
+    for (let i = 3; i < data.length; i += 28) {
+      if (data[i] > 0) painted++
+      hash = (hash * 31 + data[i]) | 0
+    }
+    return { painted, hash }
+  })
+}

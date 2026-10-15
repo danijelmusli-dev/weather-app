@@ -10,30 +10,39 @@ const MESSAGES: Record<GeolocationErrorKind, string> = {
 
 interface LocateButtonProps {
   status: GeolocationStatus
-  error: GeolocationErrorKind | null
   onClick: () => void
 }
 
-export function LocateButton({ status, error, onClick }: LocateButtonProps) {
+/** The round "use my location" button. A ring pulses around it while it works. */
+export function LocateButton({ status, onClick }: LocateButtonProps) {
   const locating = status === 'locating'
   const Icon = locating ? LoaderCircle : LocateFixed
 
   return (
-    <>
-      <button
-        type="button"
-        onClick={onClick}
-        disabled={locating}
-        aria-busy={locating}
-        aria-label={locating ? 'Finding your location…' : 'Use my current location'}
-        title="Use my current location"
-        className="glass-chip grid size-12 shrink-0 place-items-center rounded-2xl transition-colors hover:bg-white/10 disabled:cursor-progress"
-      >
-        <Icon aria-hidden className={`size-5 ${locating ? 'animate-spin' : ''}`} />
-      </button>
-      <p role="alert" className={error ? 'text-soft basis-full px-1 text-sm' : 'sr-only'}>
-        {error ? MESSAGES[error] : ''}
-      </p>
-    </>
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={locating}
+      aria-busy={locating}
+      aria-label={locating ? 'Finding your location…' : 'Use my current location'}
+      title="Use my current location"
+      className={`fx grid size-11 shrink-0 place-items-center rounded-full ${locating ? 'pulse-ring' : ''}`}
+    >
+      <Icon aria-hidden className={`size-5 ${locating ? 'animate-spin' : ''}`} />
+    </button>
+  )
+}
+
+/** Live region for location problems. It always exists, so a screen reader announces changes in it. */
+export function LocationNotice({ error }: { error: GeolocationErrorKind | null }) {
+  return (
+    <p
+      role="alert"
+      className={
+        error ? 'glass glass-dense rise-in text-soft rounded-full px-5 py-2.5 text-sm' : 'sr-only'
+      }
+    >
+      {error ? MESSAGES[error] : ''}
+    </p>
   )
 }

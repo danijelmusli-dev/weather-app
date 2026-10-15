@@ -1,28 +1,38 @@
 # Weather Card
 
-A weather app built as a portfolio piece: search any city, town or village, and get its current conditions, the next 24 hours and a 7-day forecast on a frosted-glass card, over a sky that changes with the real weather and the place's local time.
+A weather app built as a portfolio piece. Search any city, town or village and get its current conditions, the next 24 hours and the days ahead, as a set of separate floating glass objects over a sky that is built from the real weather: its colours follow the type of weather and its particles are the weather itself.
 
 <p>
-  <img src="docs/screenshots/desktop-clear-day.png" alt="Weather Card on desktop: clear-day sky, 21° in Zagreb, hourly temperature curve" width="62%" />
-  <img src="docs/screenshots/mobile-rain-night.png" alt="Weather Card on a phone: rainy night sky" width="30%" />
+  <img src="docs/screenshots/desktop-clear.jpg" alt="Nice weather: a blue sky with sun motes, a large current tile, a long glass search bar, an hourly box with a temperature curve, stat chips and five tall daily tiles" width="100%" />
+</p>
+<p>
+  <img src="docs/screenshots/desktop-dry.jpg" alt="Sunny and dry: a vibrant green sky" width="32%" />
+  <img src="docs/screenshots/desktop-rain-night.jpg" alt="Rain at night: a dark slate sky with falling rain" width="32%" />
+  <img src="docs/screenshots/mobile-snow.jpg" alt="Snow on a phone" width="14%" />
 </p>
 
 ## Features
 
-- **Autocomplete place search** with keyboard support (arrow keys, Enter, Escape) and an accessible combobox. Same-named places are told apart by region and country.
-- **Current conditions, next 24 hours and 7 days**, with feels-like, humidity, wind, precipitation, sunrise and sunset, a 24-hour temperature curve and weekly range bars. Times are shown in the searched place's own timezone, not the browser's.
-- **°C / °F toggle**, converted instantly on the client and remembered between visits.
-- **Recent searches** (the last five, stored only in your browser) and a **"use my location"** button. Your position is rounded, used once, and never stored.
-- **A living sky:** 13 sky palettes (condition × day/night). A sun or moon glow follows the real sunrise-to-sunset arc, with CSS-only clouds, rain, snow, fog, stars and a faint storm flash. All motion stops for visitors who prefer reduced motion.
-- **Designed states** for empty, loading, no results, errors, rate limiting and denied location permission.
-- Responsive from 360px phones to wide desktops, with no horizontal page scroll.
+- **Autocomplete place search** with full keyboard support and an accessible combobox. Same-named places are told apart by region and country.
+- **A split interface:** a large current-conditions tile, a long glass bar (search, locate, °C/°F), an hourly box with a self-drawing temperature curve, six stat chips and a row of tall daily tiles. On phones they stack, and the days become a sideways-scrolling row.
+- **Palettes by weather logic, not a lookup table.** Conditions are classified by type and situation, then coloured by rule:
+  - nice weather is a blue sky, sunny and dry turns vibrant green, heat is amber, frost is icy;
+  - rain, snow, fog, drizzle and thunderstorms each have their own family, with their own variants (light to heavy, freezing, hail);
+  - night darkens and cools any palette; **wind greys and dims** it, more in a gale;
+  - the glass ink (white or deep navy), its tint and its opacity are solved per sky so text always passes WCAG AA.
+- **A particle effect for every kind of weather,** drawn on a canvas: sun motes, pollen and dandelion seeds, fireflies, rising heat, frost glints, twinkling stars and shooting stars, drifting clouds, fog, drizzle, rain with splashes, downpours, sleet, snow, blizzards, bouncing hail, lightning, wind gusts and tumbling leaves. Rain and snow slant with the real wind direction.
+- **Controls that feel good:** springy hover and press, a ripple from the exact point you press, tiles that lean toward the pointer with light following it across the glass, a toggle pill that slides, numbers that roll into place. All of it stops for people who prefer reduced motion.
+- **Real time and place:** times are shown in the searched place's own timezone, and the sun or moon glow follows its real sunrise-to-sunset arc.
+- **°C / °F toggle**, converted instantly on the client and remembered. **Recent searches** (the last five, stored only in your browser) and a **"use my location"** button whose position is rounded, used once, and never stored.
+- **Every state is designed:** welcome, loading, no results, errors, rate limiting and denied location permission.
 
 ## Tech stack
 
 | | |
 |---|---|
 | UI | React 19, TypeScript (strict), Vite |
-| Styling | Tailwind CSS v4, self-hosted Figtree and Bricolage Grotesque |
+| Styling | Tailwind CSS v4, self-hosted Figtree and Bricolage Grotesque, Lucide icons |
+| Visuals | Canvas 2D particle engine, CSS clear-glass system with animated palette transitions |
 | Data | [Open-Meteo](https://open-meteo.com/) forecast and geocoding APIs (no API key) |
 | Validation | Zod, for every API response and every value read from storage |
 | Unit and component tests | Vitest, Testing Library, MSW |
@@ -50,21 +60,37 @@ npm run dev        # http://localhost:5173
 | `npm run test:e2e:live` | One smoke test against the real Open-Meteo API |
 | `npm run audit` | Dependency vulnerability audit |
 
+## How the weather becomes a screen
+
+```
+raw conditions ──► classifyWeather() ──► WeatherCase { type, situation, daylight, wind, temperature band }
+                                              │
+                       ┌──────────────────────┴──────────────────────┐
+                 buildPalette()                                particlesFor()
+        base colours by type + situation                 one effect per weather type,
+        → nightify() → dim() for wind                    plus gusts and leaves in wind
+        → solve ink, tint and glass opacity                          │
+                       │                                             │
+              CSS custom properties                         canvas particle engine
+```
+
+Both halves are pure functions of one `WeatherCase`, so the colours and the particles on screen always agree, and both are covered by tests (including a sweep of several thousand weather combinations for text contrast).
+
 ## Testing
 
-- **Unit and component tests** cover the API layer, hooks, formatting, storage and every component, with the network mocked at the HTTP level. Coverage of the API, library and hook code is above 98%.
-- **Browser tests** run against the production build in Chromium: search by mouse and keyboard, forecast and error states, units and recents persistence, geolocation granted and denied, responsive layouts from 360px to 1440px, motion and reduced-motion, and automated accessibility scans (axe) over the loaded app on the lightest and lowest-contrast skies.
-- Text contrast is verified mechanically: white text on the glass must reach WCAG AA on all 13 skies in the worst case.
-- A single opt-in smoke test (`npm run test:e2e:live`) runs against the real Open-Meteo API to catch changes in their responses.
+- **Unit and component tests** cover the classifier, palette solver, particle engine, API layer, hooks, formatting, storage and every component, with the network mocked at the HTTP level.
+- **Browser tests** run against the production build in Chromium: search by mouse and keyboard, forecast and error states, units and recents, geolocation granted and denied, responsive layouts from 360px to 1440px, every interaction (ripple, tilt, toggle, press), reduced motion, a check that nine different weathers each paint different particles, and automated accessibility scans (axe) on empty, error, open-dropdown and loaded states across a dozen skies, including the lightest, the darkest and the lowest-contrast.
+- A single opt-in smoke test (`npm run test:e2e:live`) runs against the real Open-Meteo API to catch changes in its responses.
 
 ## Project structure
 
 ```
 src/
   api/          HTTP client, geocoding and forecast requests
-  components/   Search, forecast cards, controls, sky background
-  hooks/        Search, weather, geolocation, persistent state
-  lib/          Schemas, sky palettes, formatting, units, storage, chart helpers
+  components/   Control bar, tiles, search, sky background and particle canvas
+  hooks/        Search, weather, geolocation, persistent state, interaction feel
+  lib/          Schemas, weather classifier, palette solver, colour maths, formatting, units, storage
+  lib/particles/  Particle engine, per-weather plans, seeded random
   test/         Test setup, MSW server, fixtures
 e2e/            Playwright specs and helpers
 ```

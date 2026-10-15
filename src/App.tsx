@@ -1,19 +1,26 @@
-import { CloudSun } from 'lucide-react'
-import { useEffect, useState, type CSSProperties } from 'react'
-import { LocateButton } from './components/LocateButton'
+import { useEffect, useMemo, useState, type CSSProperties } from 'react'
+import { ControlBar } from './components/ControlBar'
+import { CurrentTile } from './components/CurrentTile'
+import { DaySkeleton, DayTiles } from './components/DayTiles'
+import { HourlySkeleton, HourlyTile } from './components/HourlyTile'
+import { LocationNotice } from './components/LocateButton'
 import { RecentSearches } from './components/RecentSearches'
-import { SearchBar } from './components/SearchBar'
-import { UnitToggle } from './components/UnitToggle'
+import { StatChips, StatSkeleton } from './components/StatChips'
 import { WeatherBackground } from './components/WeatherBackground'
-import { WeatherPanel } from './components/WeatherPanel'
 import { useGeolocation } from './hooks/useGeolocation'
+import { useInteractionFx } from './hooks/useInteractionFx'
 import { usePersistentState } from './hooks/usePersistentState'
 import { useRecentPlaces } from './hooks/useRecentPlaces'
 import { useWeather } from './hooks/useWeather'
+import { celestialPosition } from './lib/celestial'
+import { hexToRgb, mix, type RGB } from './lib/color'
+import { buildPalette, paletteVars } from './lib/palette'
+import { particlesFor } from './lib/particles/specs'
+import type { ParticleStyle } from './lib/particles/types'
 import { placeTarget, type WeatherTarget } from './lib/place'
 import type { Forecast, Place } from './lib/schemas'
-import { celestialPosition, SKIES, skyFor, skyVars, type SkyKey } from './lib/sky'
 import { unitsSchema } from './lib/units'
+import { classifyWeather, type WeatherCase } from './lib/weatherCase'
 
 type Selection =
   { kind: 'place'; place: Place } | { kind: 'location'; latitude: number; longitude: number }
@@ -28,6 +35,31 @@ function toTarget(selection: Selection | null): WeatherTarget | null {
   }
 }
 
+/** Before any place is chosen: a pleasant, calm, sunny day. */
+const IDLE_CASE: WeatherCase = classifyWeather({
+  code: 1,
+  isDay: true,
+  temperature: 20,
+  humidity: 55,
+  windSpeed: 6,
+  windDirection: 270,
+})
+
+function caseFor(forecast: Forecast | null): WeatherCase {
+  if (!forecast) return IDLE_CASE
+  const { current } = forecast
+  return classifyWeather({
+    code: current.weatherCode,
+    isDay: current.isDay,
+    temperature: current.temperature,
+    windSpeed: current.windSpeed,
+    windDirection: current.windDirection,
+    humidity: current.humidity,
+  })
+}
+
+const WHITE: RGB = [255, 255, 255]
+
 export default function App() {
   const [selection, setSelection] = useState<Selection | null>(null)
   const [searchKey, setSearchKey] = useState(0)
@@ -36,12 +68,20 @@ export default function App() {
   const geolocation = useGeolocation()
   const target = toTarget(selection)
   const weather = useWeather(target)
+  useInteractionFx()
 
   // Keep showing the last sky while the next place loads, instead of flashing back to idle.
   const [shown, setShown] = useState<Forecast | null>(null)
   if (weather.forecast && weather.forecast !== shown) setShown(weather.forecast)
 
-  const skyKey: SkyKey = shown ? skyFor(shown.current.weatherCode, shown.current.isDay) : 'idle'
+  const weatherCase = useMemo(() => caseFor(shown), [shown])
+  const palette = useMemo(() => buildPalette(weatherCase), [weatherCase])
+  const plan = useMemo(() => particlesFor(weatherCase), [weatherCase])
+  const particleStyle = useMemo<ParticleStyle>(() => {
+    const night = weatherCase.daylight === 'night'
+    const cloud = mix(hexToRgb(palette.bottom), WHITE, night ? 0.25 : 0.6).map(Math.round)
+    return { night, accent: palette.accent, cloud: cloud as [number, number, number] }
+  }, [weatherCase, palette])
   const glow = shown
     ? celestialPosition(
         shown.current.time,
@@ -53,8 +93,8 @@ export default function App() {
 
   // Let the browser chrome (mobile address bar) follow the sky.
   useEffect(() => {
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', SKIES[skyKey].top)
-  }, [skyKey])
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', palette.top)
+  }, [palette.top])
 
   function selectPlace(place: Place) {
     geolocation.cancel() // a slow location fix must not overwrite an explicit choice
@@ -64,7 +104,7 @@ export default function App() {
 
   function selectRecent(place: Place) {
     selectPlace(place)
-    setSearchKey((k) => k + 1) // remount the search bar so its text matches the card
+    setSearchKey((k) => k + 1) // remount the search bar so its text matches the tile
   }
 
   async function findMyLocation() {
@@ -75,51 +115,82 @@ export default function App() {
     setSearchKey((k) => k + 1) // empties the search box
   }
 
+  const forecast = weather.status === 'success' ? weather.forecast : null
+  const loading = target !== null && weather.status === 'loading'
+
   return (
     <main
-      data-sky={skyKey}
-      style={skyVars(skyKey, glow) as CSSProperties}
+      data-sky={palette.key}
+      style={paletteVars(palette, glow) as CSSProperties}
       className="sky relative isolate min-h-dvh overflow-x-clip"
     >
-      <WeatherBackground layers={SKIES[skyKey].layers} />
+      <WeatherBackground plan={plan} style={particleStyle} />
 
-      <div className="relative z-10 mx-auto flex w-full max-w-2xl flex-col gap-5 px-4 py-6 sm:px-6 sm:py-10">
-        <header className="flex items-center justify-between gap-4">
-          <h1 className="font-display flex items-center gap-2.5 text-2xl font-semibold tracking-tight">
-            <CloudSun aria-hidden className="size-7" strokeWidth={1.5} />
-            Weather
-          </h1>
-          <UnitToggle units={units} onChange={setUnits} />
-        </header>
+      <div className="relative z-10 mx-auto flex min-h-dvh w-full max-w-[1200px] flex-col px-4 py-5 sm:px-6 lg:py-9">
+        <h1 className="sr-only">Weather</h1>
 
-        <div className="space-y-3">
-          <div className="flex flex-wrap items-start gap-2">
-            <div className="min-w-0 flex-1">
-              <SearchBar
-                key={searchKey}
-                onSelect={selectPlace}
-                initialPlace={selection?.kind === 'place' ? selection.place : null}
-              />
-            </div>
-            {geolocation.supported && (
-              <LocateButton
-                status={geolocation.status}
-                error={geolocation.error}
-                onClick={findMyLocation}
-              />
-            )}
+        {/* Placement follows the sketch: the big tile top-left, the bar top-right, the hourly box
+            under the bar with the stat chips beside it, five tall tiles along the bottom. */}
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-12 lg:gap-5">
+          <div className="space-y-3 lg:col-span-8 lg:col-start-5 lg:row-start-1">
+            <ControlBar
+              searchKey={searchKey}
+              onSelect={selectPlace}
+              initialPlace={selection?.kind === 'place' ? selection.place : null}
+              units={units}
+              onUnitsChange={setUnits}
+              locate={
+                geolocation.supported
+                  ? { status: geolocation.status, onClick: findMyLocation }
+                  : null
+              }
+            />
+            <LocationNotice error={geolocation.error} />
+            <RecentSearches places={recents} onSelect={selectRecent} onClear={clear} />
           </div>
-          <RecentSearches places={recents} onSelect={selectRecent} onClear={clear} />
+
+          <CurrentTile
+            target={target}
+            units={units}
+            weather={weather}
+            className="lg:col-span-4 lg:col-start-1 lg:row-span-2 lg:row-start-1"
+          />
+
+          {forecast && (
+            <>
+              <StatChips
+                current={forecast.current}
+                today={forecast.daily[0]}
+                units={units}
+                className="lg:col-span-3 lg:col-start-10 lg:row-start-2"
+              />
+              <HourlyTile
+                hours={forecast.hourly}
+                units={units}
+                className="lg:col-span-5 lg:col-start-5 lg:row-start-2"
+              />
+              <DayTiles
+                days={forecast.daily}
+                units={units}
+                className="lg:col-span-12 lg:row-start-3"
+              />
+            </>
+          )}
+          {loading && (
+            <>
+              <StatSkeleton className="lg:col-span-3 lg:col-start-10 lg:row-start-2" />
+              <HourlySkeleton className="lg:col-span-5 lg:col-start-5 lg:row-start-2" />
+              <DaySkeleton className="lg:col-span-12 lg:row-start-3" />
+            </>
+          )}
         </div>
 
-        <WeatherPanel target={target} units={units} weather={weather} />
-
-        <footer className="flex justify-center pt-1">
+        <footer className="mt-auto flex justify-center pt-8">
           <a
             href="https://open-meteo.com/"
             target="_blank"
             rel="noopener noreferrer"
-            className="glass-chip rounded-full px-4 py-2 text-xs font-medium underline-offset-4 hover:underline"
+            className="glass fx rounded-full px-5 py-2.5 text-xs font-medium"
           >
             Weather data by Open-Meteo.com
           </a>
