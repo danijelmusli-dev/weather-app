@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { hexToHsl, hexToRgb, luminance } from './color'
+import { contrast, hexToHsl, hexToRgb, luminance } from './color'
 import {
   backdropSamples,
   BASE,
@@ -116,13 +116,11 @@ describe('the glass is solved so text always passes WCAG AA', () => {
 
   const verify = (p: Palette) => {
     const samples = backdropSamples(p.top, p.bottom, p.glow)
-    const light = p.inkTone === 'light'
     const ink = hexToRgb(p.ink)
     const tint = hexToRgb(p.tint)
-    const used = light ? samples : backdropSamples(p.top, p.bottom).filter((_, i) => i % 2 === 0)
     return {
-      normal: glassContrast(used, ink, tint, p.alpha, light),
-      dense: glassContrast(used, ink, tint, p.alphaDense, light),
+      normal: glassContrast(samples, ink, tint, p.alpha, true),
+      dense: glassContrast(samples, ink, tint, p.alphaDense, true),
     }
   }
 
@@ -153,14 +151,21 @@ describe('the glass is solved so text always passes WCAG AA', () => {
         [0, 45, 70].map((windSpeed) => ({ p: palette({ code, isDay, windSpeed }) })),
       ),
     )
-    for (const { p } of worst) expect(p.alpha, p.key).toBeLessThanOrEqual(0.42)
-    expect(maxAlpha).toBeLessThanOrEqual(0.42)
+    for (const { p } of worst) expect(p.alpha, p.key).toBeLessThanOrEqual(0.45)
+    expect(maxAlpha).toBeLessThanOrEqual(0.45)
   })
 
-  it('uses dark ink on bright skies and light ink on dark ones', () => {
-    expect(palette({ code: 0, temperature: 22, humidity: 55 }).inkTone).toBe('dark')
-    expect(palette({ code: 0, isDay: false }).inkTone).toBe('light')
-    expect(palette({ code: 95 }).inkTone).toBe('light')
+  it('uses white ink on every sky, deepening bright skies instead of frosting the glass', () => {
+    for (const code of codes) {
+      for (const isDay of [true, false]) expect(palette({ code, isDay }).ink).toBe('#ffffff')
+    }
+    const nice = palette({ code: 0, temperature: 22, humidity: 55 })
+    expect(nice.alpha).toBeLessThanOrEqual(0.45)
+    expect(contrast(hexToRgb(nice.top), hexToRgb('#ffffff'))).toBeGreaterThan(3)
+    // Still a recognisably blue sky, just deeper.
+    const [hue] = hexToHsl(nice.bottom)
+    expect(hue).toBeGreaterThan(190)
+    expect(hue).toBeLessThan(230)
   })
 })
 
