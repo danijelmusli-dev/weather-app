@@ -84,8 +84,6 @@ export function dim(hex: string, amount: number): string {
   return hslToHex([h, s * (1 - 0.62 * amount), l * (1 - 0.14 * amount)])
 }
 
-export type InkTone = 'light' | 'dark'
-
 export interface Palette {
   /** type.situation.daylight.wind, also used as the data-sky attribute. */
   key: string
@@ -94,7 +92,6 @@ export interface Palette {
   accent: string
   /** Sun or moon glow colour, if this sky has one. */
   glow: string | null
-  inkTone: InkTone
   ink: string
   /** Base colour the glass is mixed from, and how opaque it is. */
   tint: string
@@ -104,7 +101,7 @@ export interface Palette {
 }
 
 const WHITE: RGB = [255, 255, 255]
-const INK_DARK = '#0b1726'
+const INK = '#ffffff'
 // These mirror the CSS and are what the contrast tests hold every palette to.
 export const SECONDARY_INK = 0.84
 export const SHEEN = 0.12
@@ -147,52 +144,43 @@ export function glassContrast(
 /** The colour as it will actually be stored (hex), so what is solved is exactly what ships. */
 const storable = (rgb: RGB): RGB => hexToRgb(rgbToHex(rgb))
 
+/** Light ink on clear dark glass: the lowest opacity (whole percent) that still passes AA. */
 function solveGlass(top: string, bottom: string, glow: string | null) {
-  const [hue] = hexToHsl(top)
   const samples = backdropSamples(top, bottom, glow)
-
-  const candidates = [
-    // Light ink on clear dark glass. The white sheen works against it, so it is part of the model.
-    {
-      tone: 'light' as const,
-      ink: WHITE,
-      inkHex: '#ffffff',
-      tint: storable(hslToRgb([hue, 0.5, 0.07])),
-      sheen: true,
-      samples,
-    },
-    // Dark ink on clear light glass. Bright particles only help it, so model the plain sky.
-    {
-      tone: 'dark' as const,
-      ink: hexToRgb(INK_DARK),
-      inkHex: INK_DARK,
-      tint: storable(hslToRgb([hue, 0.35, 0.97])),
-      sheen: false,
-      samples: backdropSamples(top, bottom).filter((_, i) => i % 2 === 0),
-    },
-  ]
-
-  const solved = candidates.map((c) => {
-    // Whole percent steps, so the stored opacity is exactly the one that was tested.
-    let percent = 10
-    while (
-      percent < MAX_ALPHA * 100 &&
-      glassContrast(c.samples, c.ink, c.tint, percent / 100, c.sheen) < MIN_CONTRAST
-    ) {
-      percent++
-    }
-    return { ...c, alpha: percent / 100 }
-  })
-
-  // The most transparent glass wins; a tie goes to light ink.
-  const best = solved[0].alpha <= solved[1].alpha ? solved[0] : solved[1]
-  return {
-    inkTone: best.tone,
-    ink: best.inkHex,
-    tint: rgbToHex(best.tint),
-    alpha: best.alpha,
-    alphaDense: clamp(best.alpha + 0.35, 0, 0.9),
+  // The white sheen works against light ink, so it is part of the model.
+  const tint = storable(hslToRgb([hexToHsl(top)[0], 0.5, 0.07]))
+  let percent = 10
+  while (
+    percent < MAX_ALPHA * 100 &&
+    glassContrast(samples, WHITE, tint, percent / 100, true) < MIN_CONTRAST
+  ) {
+    percent++
   }
+  const alpha = percent / 100
+  return { tint: rgbToHex(tint), alpha, alphaDense: clamp(alpha + 0.35, 0, 0.9) }
+}
+
+/** The glass stays clear: past this opacity the sky itself is deepened instead. */
+export const MAX_CLEAR_ALPHA = 0.45
+const DEEPEN_STEP = 0.97
+const MAX_DEEPEN_STEPS = 40
+
+/** One step darker, a hair more saturated so a deepened sky stays colourful. */
+function deepen(hex: string, steps: number): string {
+  const [h, s, l] = hexToHsl(hex)
+  return hslToHex([h, Math.min(1, s * 1.01 ** steps), l * DEEPEN_STEP ** steps])
+}
+
+/** How many steps darker a pair of sky colours must be for clear glass to be enough. */
+function stepsNeeded(top: string, bottom: string, glow: string | null): number {
+  let steps = 0
+  while (
+    steps < MAX_DEEPEN_STEPS &&
+    solveGlass(deepen(top, steps), deepen(bottom, steps), glow).alpha > MAX_CLEAR_ALPHA
+  ) {
+    steps++
+  }
+  return steps
 }
 
 export function paletteKey(c: WeatherCase): string {
@@ -212,31 +200,50 @@ export function buildPalette(c: WeatherCase): Palette {
 
   const night = c.daylight === 'night'
   const dimming = WIND_DIM[c.wind]
-  const shade = (hex: string) => dim(night ? nightify(hex) : hex, dimming)
+  const phase = (hex: string) => (night ? nightify(hex) : hex)
 
-  const top = shade(base.top)
-  const bottom = shade(base.bottom)
+  // The text is always white. A bright sky would need heavy, milky glass for that, so the sky is
+  // deepened until clear glass is enough. The depth is worked out before the wind greys it, so a
+  // windier sky is never lighter than a calmer one.
+  const glow = hasCelestialBody(c) ? dim(night ? MOON : base.accent, dimming * 0.7) : null
+  const steps = stepsNeeded(phase(base.top), phase(base.bottom), glow)
+  const shade = (hex: string) => dim(deepen(phase(hex), steps), dimming)
+  let top = shade(base.top)
+  let bottom = shade(base.bottom)
+  let glass = solveGlass(top, bottom, glow)
+  // Greying can nudge the result just over the limit: finish with a few more steps.
+  for (let extra = 1; extra <= 10 && glass.alpha > MAX_CLEAR_ALPHA; extra++) {
+    top = dim(deepen(phase(base.top), steps + extra), dimming)
+    bottom = dim(deepen(phase(base.bottom), steps + extra), dimming)
+    glass = solveGlass(top, bottom, glow)
+  }
   const accent = dim(
     night ? rgbToHex(mix(hexToRgb(base.accent), hexToRgb(NIGHT_ACCENT), 0.55)) : base.accent,
     dimming * 0.7,
   )
-  const glow = hasCelestialBody(c) ? dim(night ? MOON : base.accent, dimming * 0.7) : null
 
-  return { key: paletteKey(c), top, bottom, accent, glow, ...solveGlass(top, bottom, glow) }
+  return {
+    key: paletteKey(c),
+    top,
+    bottom,
+    accent,
+    glow,
+    ink: INK,
+    ...solveGlass(top, bottom, glow),
+  }
 }
 
 const toTriple = (hex: string) => hexToRgb(hex).map(Math.round).join(' ')
 
 /** CSS custom properties for a palette. Set through the CSSOM, so they are CSP-safe. */
 export function paletteVars(p: Palette, glow: Position = DEFAULT_GLOW): Record<string, string> {
-  const light = p.inkTone === 'light'
   return {
     '--sky-top': p.top,
     '--sky-bottom': p.bottom,
     '--accent': p.accent,
     '--ink': p.ink,
     // Text that sits on an ink-coloured surface (the active unit pill, solid buttons).
-    '--ink-inverse': light ? '#0b1726' : '#ffffff',
+    '--ink-inverse': '#0b1726',
     '--glass-tint': p.tint,
     '--glass-alpha': String(p.alpha),
     '--glass-alpha-dense': String(p.alphaDense),
@@ -244,9 +251,8 @@ export function paletteVars(p: Palette, glow: Position = DEFAULT_GLOW): Record<s
     '--glow-rgb': toTriple(p.glow ?? '#000000'),
     '--glow-x': `${glow.left}%`,
     '--glow-y': `${glow.top}%`,
-    // Light glass needs a darker outer edge to be seen against a bright sky; dark glass a deeper one.
-    '--edge-outer': light ? 'rgb(0 0 0 / 0.30)' : 'rgb(11 23 38 / 0.18)',
-    '--edge-inner': light ? 'rgb(255 255 255 / 0.55)' : 'rgb(255 255 255 / 0.85)',
+    '--edge-outer': 'rgb(0 0 0 / 0.30)',
+    '--edge-inner': 'rgb(255 255 255 / 0.55)',
   }
 }
 

@@ -80,8 +80,10 @@ export function SearchBar({ onSelect, initialPlace = null }: SearchBarProps) {
     else if (showList) message = `${results.length} places found. Use arrow keys to navigate.`
   }
 
+  // It lives inside the bar's own glass, where a second blur cannot see the tiles behind it,
+  // so it is nearly solid instead: the recents and tiles beneath must never show through.
   const popover =
-    'glass glass-dense absolute top-[calc(100%+0.75rem)] right-0 left-0 z-40 rounded-[1.75rem]'
+    'glass glass-dense bg-[color-mix(in_srgb,color-mix(in_srgb,var(--sky-top)_80%,var(--glass-tint))_94%,transparent)] absolute top-[calc(100%+0.75rem)] right-0 left-0 z-40 rounded-[1.75rem]'
 
   return (
     <div className="flex min-w-0 flex-1 items-center">

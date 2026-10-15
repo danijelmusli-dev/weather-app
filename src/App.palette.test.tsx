@@ -101,11 +101,11 @@ describe('the screen follows the weather', () => {
     expect(cssVar('--ink')).toBe('#ffffff') // dark rainy night: light ink
     expect(cssVar('--ink-inverse')).toBe('#0b1726')
     expect(Number(cssVar('--glass-alpha'))).toBeGreaterThan(0)
-    expect(Number(cssVar('--glass-alpha'))).toBeLessThanOrEqual(0.42)
+    expect(Number(cssVar('--glass-alpha'))).toBeLessThanOrEqual(0.45)
     expect(themeColor()).toBe(cssVar('--sky-top'))
   })
 
-  it('uses dark ink on a bright sky', async () => {
+  it('keeps white ink on a bright sky', async () => {
     mockWeather(() => ({
       weather_code: 0,
       is_day: 1,
@@ -115,8 +115,8 @@ describe('the screen follows the weather', () => {
     const user = userEvent.setup()
     render(<App />)
     await pick(user)
-    expect(cssVar('--ink')).toBe('#0b1726')
-    expect(cssVar('--ink-inverse')).toBe('#ffffff')
+    expect(cssVar('--ink')).toBe('#ffffff')
+    expect(cssVar('--ink-inverse')).toBe('#0b1726')
   })
 
   it('keeps the previous sky while the next place loads, then switches', async () => {

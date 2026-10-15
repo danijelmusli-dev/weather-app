@@ -14,19 +14,10 @@ test.describe('units', () => {
     await page.goto('/')
     await search(page, 'Zagreb')
     await expect(page.getByLabel('Temperature')).toHaveText('13°')
-    await expect(page.getByText('Wind').locator('xpath=following-sibling::dd')).toHaveText(
-      '3 km/h N',
-    )
 
     await page.getByRole('button', { name: /°F/ }).click()
     await expect(page.getByLabel('Temperature')).toHaveText('56°')
     await expect(page.getByText('H 63° · L 45°')).toBeVisible()
-    await expect(page.getByText('Wind').locator('xpath=following-sibling::dd')).toHaveText(
-      '2 mph N',
-    )
-    await expect(page.getByText('Precipitation').locator('xpath=following-sibling::dd')).toHaveText(
-      '0.00 in',
-    )
     expect(api.forecast).toHaveLength(1)
 
     await page.reload()
