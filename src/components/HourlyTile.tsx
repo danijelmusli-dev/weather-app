@@ -59,7 +59,7 @@ export function HourlyTile({ hours, units, className = '' }: HourlyTileProps) {
                 <stop offset="1" className="[stop-color:var(--accent)]" stopOpacity="0" />
               </linearGradient>
             </defs>
-            <path d={areaPath(points, PLOT)} fill={`url(#${gradientId})`} />
+            <path d={areaPath(points, PLOT)} fill={`url(#${gradientId})`} className="fade-in" />
             <path
               d={smoothPath(points)}
               pathLength={1}
@@ -75,7 +75,8 @@ export function HourlyTile({ hours, units, className = '' }: HourlyTileProps) {
                 cx={p.x}
                 cy={p.y}
                 r={i === 0 ? 4.5 : 2.5}
-                className="fill-[var(--ink)]"
+                className="dot-in fill-[var(--ink)]"
+                style={{ '--i': i / (hours.length - 1) } as CSSProperties}
                 fillOpacity={i === 0 ? 1 : 0.85}
               />
             ))}

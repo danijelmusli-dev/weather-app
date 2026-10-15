@@ -74,6 +74,8 @@
 
 html {
   background: #1c6fe0;
+  /* Everything is sized in rem, so this shrinks the whole interface by 10%. */
+  font-size: 90%;
 }
 body {
   margin: 0;
@@ -359,10 +361,18 @@ a {
 .draw {
   stroke-dasharray: 1;
   stroke-dashoffset: 0;
-  animation: draw 1.6s var(--ease-out-expo) 0.35s backwards;
+  animation: draw 3.6s cubic-bezier(0.45, 0, 0.2, 1) 0.6s backwards;
+}
+.fade-in {
+  animation: fade-in 2.4s ease-out 1.2s backwards;
+}
+/* Each point appears as the line reaches it (--i is its position along the curve, 0 to 1). */
+.dot-in {
+  animation: fade-in 0.5s var(--ease-out-expo) backwards;
+  animation-delay: calc(0.6s + var(--i, 0) * 2.4s);
 }
 .grow-bar {
-  transform-origin: bottom;
+  transform-origin: left;
   animation: grow 0.9s var(--ease-out-expo) backwards;
   animation-delay: calc(var(--i, 0) * 90ms + 350ms);
 }
@@ -413,9 +423,14 @@ a {
     stroke-dashoffset: 1;
   }
 }
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
 @keyframes grow {
   from {
-    transform: scaleY(0);
+    transform: scaleX(0);
   }
 }
 

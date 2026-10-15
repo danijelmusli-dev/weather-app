@@ -5,7 +5,6 @@ import { DaySkeleton, DayTiles } from './components/DayTiles'
 import { HourlySkeleton, HourlyTile } from './components/HourlyTile'
 import { LocationNotice } from './components/LocateButton'
 import { RecentSearches } from './components/RecentSearches'
-import { StatChips, StatSkeleton } from './components/StatChips'
 import { WeatherBackground } from './components/WeatherBackground'
 import { useGeolocation } from './hooks/useGeolocation'
 import { useInteractionFx } from './hooks/useInteractionFx'
@@ -129,8 +128,8 @@ export default function App() {
       <div className="relative z-10 mx-auto flex min-h-dvh w-full max-w-[1200px] flex-col px-4 py-5 sm:px-6 lg:py-9">
         <h1 className="sr-only">Weather</h1>
 
-        {/* Placement follows the sketch: the big tile top-left, the bar top-right, the hourly box
-            under the bar with the stat chips beside it, five tall tiles along the bottom. */}
+        {/* Placement follows the sketch: the big tile top-left, the bar top-right, the wide hourly box
+            under it, five tall tiles along the bottom. */}
         <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-12 lg:gap-5">
           <div className="space-y-3 lg:col-span-8 lg:col-start-5 lg:row-start-1">
             <ControlBar
@@ -158,16 +157,10 @@ export default function App() {
 
           {forecast && (
             <>
-              <StatChips
-                current={forecast.current}
-                today={forecast.daily[0]}
-                units={units}
-                className="lg:col-span-3 lg:col-start-10 lg:row-start-2"
-              />
               <HourlyTile
                 hours={forecast.hourly}
                 units={units}
-                className="lg:col-span-5 lg:col-start-5 lg:row-start-2"
+                className="lg:col-span-8 lg:col-start-5 lg:row-start-2"
               />
               <DayTiles
                 days={forecast.daily}
@@ -178,8 +171,7 @@ export default function App() {
           )}
           {loading && (
             <>
-              <StatSkeleton className="lg:col-span-3 lg:col-start-10 lg:row-start-2" />
-              <HourlySkeleton className="lg:col-span-5 lg:col-start-5 lg:row-start-2" />
+              <HourlySkeleton className="lg:col-span-8 lg:col-start-5 lg:row-start-2" />
               <DaySkeleton className="lg:col-span-12 lg:row-start-3" />
             </>
           )}

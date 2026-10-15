@@ -3,7 +3,7 @@
 A weather app built as a portfolio piece. Search any city, town or village and get its current conditions, the next 24 hours and the days ahead, as a set of separate floating glass objects over a sky that is built from the real weather: its colours follow the type of weather and its particles are the weather itself.
 
 <p>
-  <img src="docs/screenshots/desktop-clear.jpg" alt="Nice weather: a blue sky with sun motes, a large current tile, a long glass search bar, an hourly box with a temperature curve, stat chips and five tall daily tiles" width="100%" />
+  <img src="docs/screenshots/desktop-clear.jpg" alt="Nice weather: a blue sky with sun motes, a large current tile, a long glass search bar, a wide hourly box with a temperature curve and five tall daily tiles" width="100%" />
 </p>
 <p>
   <img src="docs/screenshots/desktop-dry.jpg" alt="Sunny and dry: a vibrant green sky" width="32%" />
@@ -14,7 +14,7 @@ A weather app built as a portfolio piece. Search any city, town or village and g
 ## Features
 
 - **Autocomplete place search** with full keyboard support and an accessible combobox. Same-named places are told apart by region and country.
-- **A split interface:** a large current-conditions tile, a long glass bar (search, locate, °C/°F), an hourly box with a self-drawing temperature curve, six stat chips and a row of tall daily tiles. On phones they stack, and the days become a sideways-scrolling row.
+- **A split interface:** a large current-conditions tile, a long glass bar (search, locate, °C/°F), a wide hourly box with a slowly self-drawing temperature curve and a row of tall daily tiles with horizontal range bars. On phones they stack, and the days become a sideways-scrolling row.
 - **Palettes by weather logic, not a lookup table.** Conditions are classified by type and situation, then coloured by rule:
   - nice weather is a blue sky, sunny and dry turns vibrant green, heat is amber, frost is icy;
   - rain, snow, fog, drizzle and thunderstorms each have their own family, with their own variants (light to heavy, freezing, hail);

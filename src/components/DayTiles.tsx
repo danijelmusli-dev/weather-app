@@ -36,7 +36,7 @@ export function DayTiles({ days, units, className = '' }: DayTilesProps) {
             <li
               key={day.date}
               style={{ '--i': 4 + i * 0.6 } as CSSProperties}
-              className={`glass tilt pop flex w-[7.5rem] shrink-0 snap-start flex-col items-center gap-2 rounded-[1.9rem] px-3 py-5 text-center lg:w-auto ${
+              className={`glass tilt pop flex w-[9.5rem] shrink-0 snap-start flex-col items-center gap-2.5 rounded-[1.9rem] px-4 py-5 text-center lg:w-auto ${
                 i >= DESKTOP_DAYS ? 'lg:hidden' : ''
               }`}
             >
@@ -47,24 +47,26 @@ export function DayTiles({ days, units, className = '' }: DayTilesProps) {
                 <span className="sr-only">Chance of precipitation </span>
                 {formatPercent(day.precipitationProbability)}
               </span>
-              <span className="tnum text-lg font-semibold">
-                <span className="sr-only">High </span>
-                {formatTemp(day.temperatureMax, units)}
-              </span>
-              <span
-                aria-hidden
-                className="relative my-1 h-24 w-1.5 rounded-full bg-[color-mix(in_srgb,var(--ink)_18%,transparent)]"
-              >
+              <span className="flex w-full items-center gap-2">
+                <span className="text-soft tnum w-9 text-right text-sm">
+                  <span className="sr-only">Low </span>
+                  {formatTemp(day.temperatureMin, units)}
+                </span>
                 <span
-                  className="grow-bar absolute inset-x-0 rounded-full bg-gradient-to-t from-[var(--ink)] to-[var(--accent)]"
-                  style={
-                    { bottom: `${bar.left}%`, height: `${bar.width}%`, '--i': i } as CSSProperties
-                  }
-                />
-              </span>
-              <span className="text-soft tnum">
-                <span className="sr-only">Low </span>
-                {formatTemp(day.temperatureMin, units)}
+                  aria-hidden
+                  className="relative h-1.5 flex-1 rounded-full bg-[color-mix(in_srgb,var(--ink)_18%,transparent)]"
+                >
+                  <span
+                    className="grow-bar absolute inset-y-0 rounded-full bg-gradient-to-r from-[var(--accent)] to-[var(--ink)]"
+                    style={
+                      { left: `${bar.left}%`, width: `${bar.width}%`, '--i': i } as CSSProperties
+                    }
+                  />
+                </span>
+                <span className="tnum w-9 text-sm font-semibold">
+                  <span className="sr-only">High </span>
+                  {formatTemp(day.temperatureMax, units)}
+                </span>
               </span>
             </li>
           )
@@ -83,12 +85,12 @@ export function DaySkeleton({ className = '' }: { className?: string }) {
       {Array.from({ length: 5 }, (_, i) => (
         <div
           key={i}
-          className="glass pop h-60 w-[7.5rem] shrink-0 rounded-[1.9rem] p-5 lg:w-auto"
+          className="glass pop h-44 w-[9.5rem] shrink-0 rounded-[1.9rem] p-5 lg:w-auto"
           style={{ '--i': 4 + i * 0.6 } as CSSProperties}
         >
           <div className="shimmer mx-auto h-4 w-12 rounded-md" />
           <div className="shimmer mx-auto mt-5 size-9 rounded-full" />
-          <div className="shimmer mx-auto mt-12 h-24 w-1.5 rounded-full" />
+          <div className="shimmer mx-auto mt-8 h-1.5 w-full rounded-full" />
         </div>
       ))}
     </div>

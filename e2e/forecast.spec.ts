@@ -22,15 +22,6 @@ test.describe('forecast', () => {
     ).toBeVisible()
     await expect(page.getByText('Wed, 14 Oct · 20:15 local time (Europe/Zagreb)')).toBeVisible()
     await expect(page.getByText('H 17° · L 7°')).toBeVisible()
-    await expect(page.getByText('Humidity').locator('xpath=following-sibling::dd')).toHaveText(
-      '71%',
-    )
-    await expect(page.getByText('Wind').locator('xpath=following-sibling::dd')).toHaveText(
-      '3 km/h N',
-    )
-    await expect(page.getByText('Sunrise').locator('xpath=following-sibling::dd')).toHaveText(
-      '07:11',
-    )
 
     const hours = page.getByRole('region', { name: 'Next 24 hours' }).getByRole('listitem')
     await expect(hours).toHaveCount(24)
@@ -100,16 +91,6 @@ test.describe('forecast', () => {
     await expect(
       page.getByRole('alert').filter({ hasText: 'Could not reach the weather service' }),
     ).toBeVisible()
-  })
-
-  test('shows dashes instead of fake sun times near the poles', async ({ page }) => {
-    const polar = await import('./helpers').then((h) => h.forecastBody())
-    polar.daily.sunrise = polar.daily.time.map((d) => `${d}T00:00`)
-    polar.daily.sunset = polar.daily.sunrise
-    await mockApis(page, { forecastBody: polar })
-    await searchZagreb(page)
-    await expect(page.getByText('Sunrise').locator('xpath=following-sibling::dd')).toHaveText('–')
-    await expect(page.getByText('Sunset').locator('xpath=following-sibling::dd')).toHaveText('–')
   })
 
   test('shows the sky of the selected weather and keeps it while the next place loads', async ({

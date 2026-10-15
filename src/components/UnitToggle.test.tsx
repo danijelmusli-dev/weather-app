@@ -54,15 +54,10 @@ describe('units in the app', () => {
     await loadZagreb(user)
 
     expect(screen.getByLabelText('Temperature')).toHaveTextContent('13°')
-    expect(screen.getByText('Wind').nextSibling).toHaveTextContent('3 km/h N')
-    expect(screen.getByText('Precipitation').nextSibling).toHaveTextContent('0 mm')
 
     await user.click(screen.getByRole('button', { name: /°F/ }))
     expect(screen.getByLabelText('Temperature')).toHaveTextContent('56°')
-    expect(screen.getByText('Feels like').nextSibling).toHaveTextContent('54°')
     expect(screen.getByText('H 62° · L 44°')).toBeInTheDocument()
-    expect(screen.getByText('Wind').nextSibling).toHaveTextContent('2 mph N')
-    expect(screen.getByText('Precipitation').nextSibling).toHaveTextContent('0.00 in')
     expect(calls.count).toBe(1)
 
     unmount()

@@ -4,7 +4,6 @@ import { toForecast } from '../api/forecast'
 import { makeForecastResponse } from '../test/msw/forecastFixture'
 import { DayTiles } from './DayTiles'
 import { HourlyTile } from './HourlyTile'
-import { StatChips } from './StatChips'
 
 const data = (over: Parameters<typeof makeForecastResponse>[0] = {}) =>
   toForecast(makeForecastResponse(over))
@@ -41,44 +40,6 @@ describe('HourlyTile', () => {
   })
 })
 
-describe('StatChips', () => {
-  const forecast = data()
-  const row = (label: string) => screen.getByText(label).nextSibling
-
-  it('shows the six numbers behind the headline', () => {
-    render(<StatChips current={forecast.current} today={forecast.daily[0]} units="metric" />)
-    expect(row('Feels like')).toHaveTextContent('12°')
-    expect(row('Humidity')).toHaveTextContent('71%')
-    expect(row('Wind')).toHaveTextContent('3 km/h N')
-    expect(row('Precipitation')).toHaveTextContent('0 mm')
-    expect(row('Sunrise')).toHaveTextContent('07:11')
-    expect(row('Sunset')).toHaveTextContent('18:12')
-  })
-
-  it('converts wind, precipitation and temperature', () => {
-    render(<StatChips current={forecast.current} today={forecast.daily[0]} units="imperial" />)
-    expect(row('Feels like')).toHaveTextContent('54°')
-    expect(row('Wind')).toHaveTextContent('2 mph N')
-    expect(row('Precipitation')).toHaveTextContent('0.00 in')
-  })
-
-  it('shows a dash instead of fake sun times near the poles', () => {
-    const polar = data()
-    polar.daily[0] = { ...polar.daily[0], sunrise: '2026-10-14T00:00', sunset: '2026-10-14T00:00' }
-    render(<StatChips current={polar.current} today={polar.daily[0]} units="metric" />)
-    expect(row('Sunrise')).toHaveTextContent('–')
-    expect(row('Sunset')).toHaveTextContent('–')
-  })
-
-  it('keeps a definition list structure for assistive technology', () => {
-    const { container } = render(
-      <StatChips current={forecast.current} today={forecast.daily[0]} units="metric" />,
-    )
-    expect(container.querySelectorAll('dt')).toHaveLength(6)
-    expect(container.querySelectorAll('dd')).toHaveLength(6)
-  })
-})
-
 describe('DayTiles', () => {
   const days = data().daily
 
@@ -109,15 +70,15 @@ describe('DayTiles', () => {
     expect(today).toHaveTextContent(/Chance of precipitation 15%/)
   })
 
-  it('draws each vertical range bar inside the week range, longest for the widest day', () => {
+  it('draws each horizontal range bar inside the week range, longest for the widest day', () => {
     const { container } = render(<DayTiles days={days} units="metric" />)
     const bars = [...container.querySelectorAll<HTMLElement>('.grow-bar')]
     expect(bars).toHaveLength(7)
     for (const bar of bars) {
-      const bottom = parseFloat(bar.style.bottom)
-      const height = parseFloat(bar.style.height)
-      expect(bottom).toBeGreaterThanOrEqual(0)
-      expect(bottom + height).toBeLessThanOrEqual(100.0001)
+      const left = parseFloat(bar.style.left)
+      const width = parseFloat(bar.style.width)
+      expect(left).toBeGreaterThanOrEqual(0)
+      expect(left + width).toBeLessThanOrEqual(100.0001)
     }
   })
 
