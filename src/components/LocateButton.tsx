@@ -28,7 +28,7 @@ export function LocateButton({ status, onClick }: LocateButtonProps) {
       title="Use my current location"
       className={`fx grid size-11 shrink-0 place-items-center rounded-full ${locating ? 'pulse-ring' : ''}`}
     >
-      <Icon aria-hidden className={`size-5 ${locating ? 'animate-spin' : ''}`} />
+      <Icon aria-hidden className={`size-5 ${locating ? 'animate-spin' : 'icon-locate'}`} />
     </button>
   )
 }

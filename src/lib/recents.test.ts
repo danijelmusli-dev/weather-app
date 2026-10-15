@@ -17,8 +17,10 @@ describe('addRecent', () => {
   })
   it(`caps the list at ${MAX_RECENT}, dropping the oldest`, () => {
     let list: Place[] = []
-    for (let id = 1; id <= 8; id++) list = addRecent(list, place(id))
-    expect(list.map((p) => p.id)).toEqual([8, 7, 6, 5, 4])
+    for (let id = 1; id <= MAX_RECENT + 3; id++) list = addRecent(list, place(id))
+    expect(list).toHaveLength(MAX_RECENT)
+    expect(list[0].id).toBe(MAX_RECENT + 3)
+    expect(list.at(-1)?.id).toBe(4)
   })
   it('does not mutate the input list', () => {
     const list = [place(1)]
@@ -29,7 +31,10 @@ describe('addRecent', () => {
 
 describe('recentPlacesSchema', () => {
   it('rejects lists longer than the cap and out-of-range coordinates', () => {
-    expect(recentPlacesSchema.safeParse([1, 2, 3, 4, 5, 6].map(place)).success).toBe(false)
+    expect(
+      recentPlacesSchema.safeParse(Array.from({ length: MAX_RECENT + 1 }, (_, i) => place(i + 1)))
+        .success,
+    ).toBe(false)
     expect(recentPlacesSchema.safeParse([{ ...zagreb, latitude: 500 }]).success).toBe(false)
   })
 })

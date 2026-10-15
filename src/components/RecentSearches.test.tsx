@@ -22,13 +22,57 @@ describe('RecentSearches', () => {
     const user = userEvent.setup()
     render(<RecentSearches places={[zagreb, zagrebSerbia]} onSelect={onSelect} onClear={onClear} />)
     const list = within(screen.getByRole('region', { name: 'Recent' }))
-    // a label, one pill per place, and Clear
+    // the tab, one pill per place, and Clear
     expect(list.getAllByRole('listitem')).toHaveLength(4)
-    expect(list.getAllByRole('button')).toHaveLength(3)
+    expect(list.getAllByRole('button')).toHaveLength(4)
     await user.click(list.getByRole('button', { name: /Central Serbia/ }))
     expect(onSelect).toHaveBeenCalledWith(zagrebSerbia)
     await user.click(list.getByRole('button', { name: 'Clear' }))
     expect(onClear).toHaveBeenCalled()
+  })
+
+  it('opens a tab with every recent search, beyond the quick pills', async () => {
+    const onSelect = vi.fn()
+    const many = Array.from({ length: 8 }, (_, i) => ({
+      ...zagreb,
+      id: i + 1,
+      name: `Town${i + 1}`,
+    }))
+    const user = userEvent.setup()
+    render(<RecentSearches places={many} onSelect={onSelect} onClear={vi.fn()} />)
+
+    const tab = screen.getByRole('button', { name: /Recent \(8\)/ })
+    expect(tab).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.getByLabelText('All recent searches')).not.toBeVisible()
+    expect(screen.queryByRole('button', { name: /Town8/ })).not.toBeInTheDocument()
+
+    await user.click(tab)
+    expect(tab).toHaveAttribute('aria-expanded', 'true')
+    const all = within(screen.getByRole('group', { name: 'All recent searches' }))
+    expect(all.getAllByRole('button')).toHaveLength(8)
+
+    await user.click(all.getByRole('button', { name: /Town8/ }))
+    expect(onSelect).toHaveBeenCalledWith(many[7])
+    expect(tab).toHaveAttribute('aria-expanded', 'false') // choosing closes the tab
+  })
+
+  it('closes the tab with Escape (focus returns to it) and on an outside press', async () => {
+    const user = userEvent.setup()
+    render(
+      <div>
+        <button type="button">outside</button>
+        <RecentSearches places={[zagreb]} onSelect={vi.fn()} onClear={vi.fn()} />
+      </div>,
+    )
+    const tab = screen.getByRole('button', { name: /Recent/ })
+    await user.click(tab)
+    await user.keyboard('{Escape}')
+    expect(tab).toHaveAttribute('aria-expanded', 'false')
+    expect(tab).toHaveFocus()
+
+    await user.click(tab)
+    await user.click(screen.getByRole('button', { name: 'outside' }))
+    expect(tab).toHaveAttribute('aria-expanded', 'false')
   })
 
   it('renders hostile names as text', () => {
@@ -72,14 +116,18 @@ describe('recent searches in the app', () => {
     await pick(user, 0)
     await pick(user, 1)
     let recent = within(await screen.findByRole('region', { name: 'Recent' }))
-    let buttons = recent.getAllByRole('button').filter((b) => b.textContent !== 'Clear')
+    let buttons = recent
+      .getAllByRole('button')
+      .filter((b) => !/^(Clear|Recent)/.test(b.textContent ?? ''))
     expect(buttons[0]).toHaveTextContent('Central Serbia') // newest first
     expect(buttons[1]).toHaveTextContent('Grad Zagreb')
 
     unmount()
     render(<App />)
     recent = within(screen.getByRole('region', { name: 'Recent' }))
-    expect(recent.getAllByRole('button').filter((b) => b.textContent !== 'Clear')).toHaveLength(2)
+    expect(
+      recent.getAllByRole('button').filter((b) => !/^(Clear|Recent)/.test(b.textContent ?? '')),
+    ).toHaveLength(2)
 
     // choosing a recent place loads it, fills the search box and moves it to the top
     await user.click(recent.getByRole('button', { name: /Grad Zagreb/ }))
@@ -87,7 +135,7 @@ describe('recent searches in the app', () => {
     expect(screen.getByRole('combobox')).toHaveValue('Zagreb, Grad Zagreb, Croatia')
     buttons = within(screen.getByRole('region', { name: 'Recent' }))
       .getAllByRole('button')
-      .filter((b) => b.textContent !== 'Clear')
+      .filter((b) => !/^(Clear|Recent)/.test(b.textContent ?? ''))
     expect(buttons).toHaveLength(2)
     expect(buttons[0]).toHaveTextContent('Grad Zagreb')
 

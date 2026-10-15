@@ -1,6 +1,6 @@
 import { Droplet } from 'lucide-react'
-import { useId, type CSSProperties } from 'react'
-import { areaPath, scaleToBox, smoothPath } from '../lib/chart'
+import type { CSSProperties } from 'react'
+import { scaleToBox, smoothPath } from '../lib/chart'
 import { formatPercent, formatTemp } from '../lib/format'
 import type { HourlyPoint } from '../lib/schemas'
 import { formatClock } from '../lib/time'
@@ -20,7 +20,6 @@ interface HourlyTileProps {
 const tile = 'glass tilt pop rounded-[2rem] p-5 sm:p-6'
 
 export function HourlyTile({ hours, units, className = '' }: HourlyTileProps) {
-  const gradientId = useId()
   const width = hours.length * COLUMN
   const ys = scaleToBox(
     hours.map((h) => h.temperature),
@@ -53,13 +52,6 @@ export function HourlyTile({ hours, units, className = '' }: HourlyTileProps) {
             style={{ top: PLOT_TOP, width, height: PLOT }}
             viewBox={`0 0 ${width} ${PLOT}`}
           >
-            <defs>
-              <linearGradient id={gradientId} x1="0" x2="0" y1="0" y2="1">
-                <stop offset="0" className="[stop-color:var(--accent)]" stopOpacity="0.55" />
-                <stop offset="1" className="[stop-color:var(--accent)]" stopOpacity="0" />
-              </linearGradient>
-            </defs>
-            <path d={areaPath(points, PLOT)} fill={`url(#${gradientId})`} className="fade-in" />
             <path
               d={smoothPath(points)}
               pathLength={1}
@@ -97,13 +89,18 @@ export function HourlyTile({ hours, units, className = '' }: HourlyTileProps) {
                   <span className={`tnum h-6 ${i === 0 ? 'font-semibold' : 'text-soft'}`}>
                     {label}
                   </span>
-                  <Icon aria-hidden className="mt-1 size-7" strokeWidth={1.5} />
+                  <Icon
+                    aria-hidden
+                    className={`icon-${info.motion} mt-1 size-7`}
+                    strokeWidth={1.5}
+                    style={{ '--i': i } as CSSProperties}
+                  />
                   <span style={{ height: PLOT + 20 }} aria-hidden />
                   <span className="tnum text-base font-medium">
                     {formatTemp(hour.temperature, units)}
                   </span>
                   <span className="text-soft tnum mt-0.5 flex items-center gap-0.5 text-xs">
-                    <Droplet aria-hidden className="size-3" />
+                    <Droplet aria-hidden className="icon-drop size-3" />
                     {formatPercent(hour.precipitationProbability)}
                   </span>
                 </li>

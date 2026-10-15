@@ -38,13 +38,6 @@ export function smoothPath(points: Point[]): string {
   return d
 }
 
-/** The same curve closed down to the baseline, for a soft fill underneath. */
-export function areaPath(points: Point[], baseline: number): string {
-  if (points.length === 0) return ''
-  const last = points[points.length - 1]
-  return `${smoothPath(points)}L${round(last.x)} ${baseline}L${round(points[0].x)} ${baseline}Z`
-}
-
 /** Position of a min-max bar within the week's overall range, as percentages. */
 export function rangeBar(
   min: number,
