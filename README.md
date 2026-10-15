@@ -3,7 +3,7 @@
 A weather app built as a portfolio piece. Search any city, town or village and get its current conditions, the next 24 hours and the days ahead, as a set of separate floating glass objects over a sky that is built from the real weather: its colours follow the type of weather and its particles are the weather itself.
 
 <p>
-  <img src="docs/screenshots/desktop-clear.jpg" alt="Nice weather: a blue sky with sun motes, a large current tile, a long glass search bar, a wide hourly box with a temperature curve and five tall daily tiles" width="100%" />
+  <img src="docs/screenshots/desktop-clear.jpg" alt="Nice weather: a deep blue sky with the sun and a few drifting clouds, a large current tile, a long glass search bar, a wide hourly box with a temperature curve and five tall daily tiles" width="100%" />
 </p>
 <p>
   <img src="docs/screenshots/desktop-dry.jpg" alt="Sunny and dry: a vibrant green sky" width="32%" />
@@ -20,10 +20,10 @@ A weather app built as a portfolio piece. Search any city, town or village and g
   - rain, snow, fog, drizzle and thunderstorms each have their own family, with their own variants (light to heavy, freezing, hail);
   - night darkens and cools any palette; **wind greys and dims** it, more in a gale;
   - the glass ink (white or deep navy), its tint and its opacity are solved per sky so text always passes WCAG AA.
-- **A particle effect for every kind of weather,** drawn on a canvas: sun motes, pollen and dandelion seeds, fireflies, rising heat, frost glints, twinkling stars and shooting stars, drifting clouds, fog, drizzle, rain with splashes, downpours, sleet, snow, blizzards, bouncing hail, lightning, wind gusts and tumbling leaves. Rain and snow slant with the real wind direction.
+- **A particle effect for every kind of weather,** drawn on a canvas: the sun with only the clouds the forecast really has (a cloudless day stays clear), fireflies, rising heat, frost glints, twinkling stars and shooting stars, drifting clouds, fog, drizzle, rain with splashes, downpours, sleet, snow, blizzards, bouncing hail, lightning, wind gusts and tumbling leaves. Rain and snow slant with the real wind direction.
 - **Controls that feel good:** springy hover and press, a ripple from the exact point you press, tiles that lean toward the pointer with light following it across the glass, a toggle pill that slides, numbers that roll into place. All of it stops for people who prefer reduced motion.
 - **Real time and place:** times are shown in the searched place's own timezone, and the sun or moon glow follows its real sunrise-to-sunset arc.
-- **°C / °F toggle**, converted instantly on the client and remembered. **Recent searches** (the last five, stored only in your browser) and a **"use my location"** button whose position is rounded, used once, and never stored.
+- **°C / °F toggle**, converted instantly on the client and remembered. **Recent searches** (the newest three as quick pills and the last twenty in a tab that opens, stored only in your browser) and a **"use my location"** button whose position is rounded, used once, and never stored.
 - **Every state is designed:** welcome, loading, no results, errors, rate limiting and denied location permission.
 
 ## Tech stack
@@ -31,7 +31,7 @@ A weather app built as a portfolio piece. Search any city, town or village and g
 | | |
 |---|---|
 | UI | React 19, TypeScript (strict), Vite |
-| Styling | Tailwind CSS v4, self-hosted Figtree and Bricolage Grotesque, Lucide icons |
+| Styling | Tailwind CSS v4, self-hosted Lexend, Lucide icons |
 | Visuals | Canvas 2D particle engine, CSS clear-glass system with animated palette transitions |
 | Data | [Open-Meteo](https://open-meteo.com/) forecast and geocoding APIs (no API key) |
 | Validation | Zod, for every API response and every value read from storage |
