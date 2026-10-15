@@ -11,7 +11,15 @@ const COLUMN = 56 // px per hour
 const PLOT = 52 // px height of the temperature curve
 const PLOT_TOP = 64 // px from the top of a column to the curve (time label + icon)
 
-export function HourlyForecast({ hours, units }: { hours: HourlyPoint[]; units: Units }) {
+interface HourlyTileProps {
+  hours: HourlyPoint[]
+  units: Units
+  className?: string
+}
+
+const tile = 'glass tilt pop rounded-[2rem] p-5 sm:p-6'
+
+export function HourlyTile({ hours, units, className = '' }: HourlyTileProps) {
   const gradientId = useId()
   const width = hours.length * COLUMN
   const ys = scaleToBox(
@@ -24,7 +32,7 @@ export function HourlyForecast({ hours, units }: { hours: HourlyPoint[]; units: 
   return (
     <section
       aria-labelledby="hourly-heading"
-      className="rise"
+      className={`${tile} ${className}`}
       style={{ '--i': 3 } as CSSProperties}
     >
       <h2 id="hourly-heading" className="mb-3 text-base font-semibold">
@@ -35,7 +43,7 @@ export function HourlyForecast({ hours, units }: { hours: HourlyPoint[]; units: 
         role="group"
         aria-label="Hourly forecast, scroll sideways for later hours"
         tabIndex={0}
-        className="-mx-6 overflow-x-auto px-6 pb-2 sm:-mx-8 sm:px-8"
+        className="-mx-5 overflow-x-auto px-5 pb-2 sm:-mx-6 sm:px-6"
       >
         <div className="relative" style={{ width }}>
           {/* The curve is decoration: every temperature is also written out below it. */}
@@ -47,17 +55,17 @@ export function HourlyForecast({ hours, units }: { hours: HourlyPoint[]; units: 
           >
             <defs>
               <linearGradient id={gradientId} x1="0" x2="0" y1="0" y2="1">
-                <stop offset="0" stopColor="#fff" stopOpacity="0.28" />
-                <stop offset="1" stopColor="#fff" stopOpacity="0" />
+                <stop offset="0" className="[stop-color:var(--accent)]" stopOpacity="0.55" />
+                <stop offset="1" className="[stop-color:var(--accent)]" stopOpacity="0" />
               </linearGradient>
             </defs>
             <path d={areaPath(points, PLOT)} fill={`url(#${gradientId})`} />
             <path
               d={smoothPath(points)}
+              pathLength={1}
               fill="none"
-              stroke="#fff"
-              strokeOpacity="0.9"
-              strokeWidth="2"
+              className="draw stroke-[var(--ink)]"
+              strokeWidth="2.25"
               strokeLinecap="round"
               strokeLinejoin="round"
             />
@@ -67,7 +75,7 @@ export function HourlyForecast({ hours, units }: { hours: HourlyPoint[]; units: 
                 cx={p.x}
                 cy={p.y}
                 r={i === 0 ? 4.5 : 2.5}
-                fill="#fff"
+                className="fill-[var(--ink)]"
                 fillOpacity={i === 0 ? 1 : 0.85}
               />
             ))}
@@ -104,5 +112,14 @@ export function HourlyForecast({ hours, units }: { hours: HourlyPoint[]; units: 
         </div>
       </div>
     </section>
+  )
+}
+
+export function HourlySkeleton({ className = '' }: { className?: string }) {
+  return (
+    <div aria-hidden className={`${tile} ${className}`} style={{ '--i': 3 } as CSSProperties}>
+      <div className="shimmer mb-4 h-5 w-32 rounded-lg" />
+      <div className="shimmer h-36 rounded-2xl" />
+    </div>
   )
 }
