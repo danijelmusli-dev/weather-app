@@ -1,12 +1,12 @@
 /**
  * The opening animation, as one timeline (milliseconds from page load):
  *
- *   0 .. hold      clouds cover the sky
- *   hold .. +split the clouds part to the sides, the title zooms in from behind them
+ *   0 .. hold      fog covers the title
+ *   hold .. +split the fog parts to the sides, the title zooms in from behind it
  *   scrollAt       the page drifts down to the search bar, taking `scroll` to get there
  *
  * The CSS reads the same numbers (they are written to custom properties by <Intro/>), so the
- * clouds, the title and the scroll can never drift apart.
+ * fog, the title and the scroll can never drift apart.
  */
 export const INTRO = {
   hold: 900,

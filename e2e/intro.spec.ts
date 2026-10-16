@@ -4,7 +4,7 @@ import { mockApis, recordCspViolations } from './helpers'
 test.describe('opening animation', () => {
   test.use({ reducedMotion: 'no-preference' })
 
-  test('clouds part on the title, then the page glides down to the search bar', async ({
+  test('fog parts from the title, then the page glides down to the search bar', async ({
     page,
   }) => {
     test.setTimeout(30_000)
@@ -14,11 +14,11 @@ test.describe('opening animation', () => {
 
     await expect(page.getByRole('heading', { level: 1, name: 'Weather App' })).toBeInViewport()
     await expect(page.getByText('Built by Danijel Musli')).toBeVisible()
-    await expect(page.locator('.intro-cloud').first()).toBeVisible()
+    await expect(page.locator('.intro-bank-body').first()).toBeVisible()
     expect(await page.evaluate(() => window.scrollY)).toBe(0)
 
-    // The clouds leave, and the page ends up at the search bar by itself.
-    await expect(page.locator('.intro-clouds')).toHaveCount(0, { timeout: 20_000 })
+    // The fog leaves, and the page ends up at the search bar by itself.
+    await expect(page.locator('.intro-fog')).toHaveCount(0, { timeout: 20_000 })
     await expect(page.getByRole('combobox')).toBeInViewport()
     expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(300)
     expect(await violations()).toEqual([])
@@ -27,9 +27,9 @@ test.describe('opening animation', () => {
   test('any input skips the show', async ({ page }) => {
     await mockApis(page)
     await page.goto('/')
-    await expect(page.locator('.intro-cloud').first()).toBeVisible()
+    await expect(page.locator('.intro-bank-body').first()).toBeVisible()
     await page.mouse.wheel(0, 200)
-    await expect(page.locator('.intro-clouds')).toHaveCount(0)
+    await expect(page.locator('.intro-fog')).toHaveCount(0)
   })
 })
 
@@ -55,9 +55,15 @@ test.describe('page chrome', () => {
     await mockApis(page)
     await page.goto('/')
     await expect(page).toHaveTitle('Weather App')
-    const href = await page.locator('link[rel="icon"]').getAttribute('href')
-    const res = await request.get(new URL(href ?? '', page.url()).toString())
-    expect(res.ok()).toBe(true)
-    expect(res.headers()['content-type']).toContain('image/svg+xml')
+    for (const [selector, type] of [
+      ['link[rel="icon"][type="image/svg+xml"]', 'image/svg+xml'],
+      ['link[rel="icon"][type="image/png"]', 'image/png'],
+      ['link[rel="apple-touch-icon"]', 'image/png'],
+    ] as const) {
+      const href = await page.locator(selector).getAttribute('href')
+      const res = await request.get(new URL(href ?? '', page.url()).toString())
+      expect(res.ok(), selector).toBe(true)
+      expect(res.headers()['content-type'], selector).toContain(type)
+    }
   })
 })
