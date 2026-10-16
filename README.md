@@ -30,16 +30,16 @@ A weather app built as a portfolio piece. Search any city, town or village and g
 
 ## Tech stack
 
-| | |
-|---|---|
-| UI | React 19, TypeScript (strict), Vite |
-| Styling | Tailwind CSS v4, self-hosted Lexend, Lucide icons |
-| Visuals | Canvas 2D particle engine, CSS clear-glass system with animated palette transitions |
-| Data | [Open-Meteo](https://open-meteo.com/) forecast and geocoding APIs (no API key) |
-| Validation | Zod, for every API response and every value read from storage |
-| Unit and component tests | Vitest, Testing Library, MSW |
-| End-to-end tests | Playwright, axe-core |
-| Quality | oxlint, Prettier |
+|                          |                                                                                     |
+| ------------------------ | ----------------------------------------------------------------------------------- |
+| UI                       | React 19, TypeScript (strict), Vite                                                 |
+| Styling                  | Tailwind CSS v4, self-hosted Lexend, Lucide icons                                   |
+| Visuals                  | Canvas 2D particle engine, CSS clear-glass system with animated palette transitions |
+| Data                     | [Open-Meteo](https://open-meteo.com/) forecast and geocoding APIs (no API key)      |
+| Validation               | Zod, for every API response and every value read from storage                       |
+| Unit and component tests | Vitest, Testing Library, MSW                                                        |
+| End-to-end tests         | Playwright, axe-core                                                                |
+| Quality                  | oxlint, Prettier                                                                    |
 
 ## Getting started
 
@@ -50,17 +50,20 @@ npm ci
 npm run dev        # http://localhost:5173
 ```
 
-| Script | What it does |
-|---|---|
-| `npm run dev` | Start the dev server |
-| `npm run build` | Type-check and build for production |
-| `npm run preview` | Serve the production build locally |
-| `npm run check` | Lint, type-check, unit tests and build |
-| `npm test` | Unit and component tests |
-| `npm run test:coverage` | Unit tests with a coverage report |
-| `npm run test:e2e` | Browser tests against the production build (first run: `npx playwright install chromium`) |
-| `npm run test:e2e:live` | One smoke test against the real Open-Meteo API |
-| `npm run audit` | Dependency vulnerability audit |
+| Script                               | What it does                                                                              |
+| ------------------------------------ | ----------------------------------------------------------------------------------------- |
+| `npm run dev`                        | Start the dev server                                                                      |
+| `npm run build`                      | Type-check and build for production                                                       |
+| `npm run preview`                    | Serve the production build locally                                                        |
+| `npm run lint` / `npm run typecheck` | oxlint and the TypeScript compiler on their own                                           |
+| `npm run format`                     | Format everything with Prettier                                                           |
+| `npm run check`                      | Lint, type-check, unit tests and build                                                    |
+| `npm test`                           | Unit and component tests                                                                  |
+| `npm run test:watch`                 | Unit tests, re-run on every change                                                        |
+| `npm run test:coverage`              | Unit tests with a coverage report                                                         |
+| `npm run test:e2e`                   | Browser tests against the production build (first run: `npx playwright install chromium`) |
+| `npm run test:e2e:live`              | One smoke test against the real Open-Meteo API                                            |
+| `npm run audit`                      | Dependency vulnerability audit                                                            |
 
 ## How the weather becomes a screen
 

@@ -14,12 +14,12 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 
-export type WeatherTheme = 'clear' | 'cloudy' | 'fog' | 'rain' | 'snow' | 'storm'
+type WeatherTheme = 'clear' | 'cloudy' | 'fog' | 'rain' | 'snow' | 'storm'
 
 /** How the icon moves (see .icon-* in index.css). */
-export type IconMotion = 'sun' | 'moon' | 'cloud' | 'rain' | 'snow' | 'storm' | 'fog' | 'flake'
+type IconMotion = 'sun' | 'moon' | 'cloud' | 'rain' | 'snow' | 'storm' | 'fog' | 'flake'
 
-export interface WeatherInfo {
+interface WeatherInfo {
   label: string
   icon: LucideIcon
   theme: WeatherTheme

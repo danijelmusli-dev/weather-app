@@ -5,7 +5,7 @@ import { isSearchable, normalizeQuery } from '../lib/sanitize'
 import type { Place } from '../lib/schemas'
 import { useDebounce } from './useDebounce'
 
-export type SearchStatus = 'idle' | 'loading' | 'success' | 'error'
+type SearchStatus = 'idle' | 'loading' | 'success' | 'error'
 
 interface SearchResult {
   query: string
@@ -13,7 +13,7 @@ interface SearchResult {
   error: ApiError | null
 }
 
-export const SEARCH_DEBOUNCE_MS = 300
+const SEARCH_DEBOUNCE_MS = 300
 
 /**
  * Debounced autocomplete. Each new query aborts the previous request. The

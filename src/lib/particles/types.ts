@@ -57,13 +57,13 @@ export interface Bolt {
   ttl: number
 }
 
-export interface Splash {
+interface Splash {
   x: number
   y: number
   age: number
 }
 
-export interface LayerState {
+interface LayerState {
   /** Lightning and shooting stars: when the next one is due (seconds). */
   nextAt: number
   bolt: Bolt | null

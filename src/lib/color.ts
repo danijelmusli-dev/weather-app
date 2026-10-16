@@ -1,5 +1,5 @@
 export type RGB = [number, number, number]
-export type HSL = [number, number, number] // hue 0-360, saturation 0-1, lightness 0-1
+type HSL = [number, number, number] // hue 0-360, saturation 0-1, lightness 0-1
 
 export const clamp = (n: number, min = 0, max = 1) => Math.min(max, Math.max(min, n))
 
@@ -16,7 +16,7 @@ export function rgbToHex([r, g, b]: RGB): string {
   return `#${part(r)}${part(g)}${part(b)}`
 }
 
-export function rgbToHsl([r, g, b]: RGB): HSL {
+function rgbToHsl([r, g, b]: RGB): HSL {
   const [rn, gn, bn] = [r / 255, g / 255, b / 255]
   const max = Math.max(rn, gn, bn)
   const min = Math.min(rn, gn, bn)

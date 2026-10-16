@@ -1,7 +1,7 @@
 import type { z } from 'zod'
 import { API_ORIGINS } from './origins'
 
-export type ApiErrorKind =
+type ApiErrorKind =
   'network' | 'timeout' | 'http' | 'rate-limit' | 'invalid-request' | 'invalid-response'
 
 export class ApiError extends Error {

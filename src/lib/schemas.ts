@@ -62,7 +62,7 @@ export const forecastResponseSchema = z.object({
 
 export type ForecastResponse = z.infer<typeof forecastResponseSchema>
 
-export interface CurrentConditions {
+interface CurrentConditions {
   time: string
   temperature: number
   apparentTemperature: number

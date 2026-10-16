@@ -93,7 +93,7 @@ export function ParticleCanvas({ plan, style }: ParticleCanvasProps) {
       motion?.removeEventListener?.('change', start)
     }
     // The plan is identified by its key; `plan` itself changes identity every render.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [key])
 
   return (
