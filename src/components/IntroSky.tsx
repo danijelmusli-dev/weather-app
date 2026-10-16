@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { COVER_START, coverAt } from '../lib/intro'
 
 /** Render at this fraction of the screen's pixels: clouds are soft, and it keeps the GPU cool. */
-const RESOLUTION = 0.7
+const RESOLUTION = 0.85
 
 /** Must match the opacity transition of .intro-sky. */
 const FADE_MS = 900
@@ -13,16 +13,18 @@ interface IntroSkyProps {
 }
 
 /**
- * A real sky for the opening: three.js's procedural SkyMesh, with its own drifting, billowing
- * clouds. Loaded on demand (three.js is large) and drawn only while the intro plays. If the
+ * The clouds of the opening: three.js's procedural SkyMesh cloud field (see lib/cloudSky.ts),
+ * drifting and billowing over the title only. Loaded on demand (three.js is large) and drawn only while the intro plays. If the
  * browser cannot draw it, the canvas stays empty and the title simply shows over the page's sky.
  */
 export default function IntroSky({ active }: IntroSkyProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const releaseRef = useRef<() => void>(() => {})
+  const activeRef = useRef(active)
 
   // Once the intro is over the sky fades out (CSS), and the GPU is released after the fade.
   useEffect(() => {
+    activeRef.current = active
     if (active) return
     const timer = window.setTimeout(() => releaseRef.current(), FADE_MS + 100)
     return () => window.clearTimeout(timer)
@@ -38,39 +40,22 @@ export default function IntroSky({ active }: IntroSkyProps) {
     void (async () => {
       try {
         const THREE = await import('three/webgpu')
-        const { SkyMesh } = await import('three/addons/objects/SkyMesh.js')
+        const { CloudSky } = await import('../lib/cloudSky')
         if (stopped) return
 
-        const renderer = new THREE.WebGPURenderer({ canvas, antialias: false })
+        const renderer = new THREE.WebGPURenderer({ canvas, antialias: false, alpha: true })
         await renderer.init()
         if (stopped) {
           renderer.dispose()
           return
         }
-        renderer.toneMapping = THREE.ACESFilmicToneMapping
-        renderer.toneMappingExposure = 0.36
+        renderer.setClearColor(0x000000, 0)
 
         const scene = new THREE.Scene()
         const camera = new THREE.PerspectiveCamera(62, 1, 0.1, 1000)
-        const sky = new SkyMesh()
+        const sky = new CloudSky()
         sky.scale.setScalar(10000)
-        sky.turbidity.value = 3.5
-        sky.rayleigh.value = 3
-        sky.mieCoefficient.value = 0.005
-        sky.mieDirectionalG.value = 0.8
-        sky.cloudScale.value = 0.00018
-        sky.cloudSpeed.value = 0.00007
-        sky.cloudDensity.value = 0.55
-        sky.cloudElevation.value = 0.6
         sky.cloudCoverage.value = COVER_START
-        // A sun well up in the sky, off to one side, so the clouds have bright rims and soft shadows.
-        const sun = new THREE.Vector3().setFromSphericalCoords(
-          1,
-          THREE.MathUtils.degToRad(90 - 38),
-          THREE.MathUtils.degToRad(150),
-        )
-        sky.sunPosition.value.copy(sun)
-        sky.showSunDisc.value = 0
         scene.add(sky)
 
         const resize = () => {
@@ -87,10 +72,11 @@ export default function IntroSky({ active }: IntroSkyProps) {
 
         const startedAt = performance.now()
         // Looking up and a little to one side, so the cloud deck stretches away overhead.
-        const pitch = THREE.MathUtils.degToRad(34)
+        const pitch = THREE.MathUtils.degToRad(52)
         renderer.setAnimationLoop(() => {
           const ms = performance.now() - startedAt
-          sky.cloudCoverage.value = coverAt(ms)
+          const cover = coverAt(ms)
+          sky.cloudCoverage.value = cover
           // The camera drifts slowly, as if the sky were sailing past.
           const yaw = THREE.MathUtils.degToRad(180 + 10 + ms * 0.0009)
           camera.rotation.set(pitch + Math.sin(ms * 0.0002) * 0.02, yaw, 0, 'YXZ')
@@ -103,7 +89,7 @@ export default function IntroSky({ active }: IntroSkyProps) {
           observer.disconnect()
           renderer.setAnimationLoop(null)
           sky.geometry.dispose()
-          ;(sky.material as { dispose: () => void }).dispose()
+          ;(Array.isArray(sky.material) ? sky.material : [sky.material]).forEach((m) => m.dispose())
           renderer.dispose()
         }
         releaseRef.current = release
