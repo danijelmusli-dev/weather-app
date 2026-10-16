@@ -31,3 +31,15 @@ export function appTop(id: string): number {
   const el = document.getElementById(id)
   return el ? Math.max(0, Math.round(el.getBoundingClientRect().top + window.scrollY)) : 0
 }
+
+/** How much of the sky is cloud: thick over the title, then thinning as the title lands. */
+export const COVER_START = 0.95
+const COVER_END = 0.34
+
+/** Where the cloud cover is at `ms` into the intro. Thins slowly and unevenly, never in a line. */
+export function coverAt(ms: number): number {
+  const start = INTRO.hold * 0.6
+  const span = INTRO.split + 1800
+  const t = Math.min(1, Math.max(0, (ms - start) / span))
+  return COVER_START + (COVER_END - COVER_START) * easeInOutCubic(t)
+}

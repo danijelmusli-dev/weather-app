@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { appTop, easeInOutCubic, INTRO, introSupported } from './intro'
+import { appTop, coverAt, easeInOutCubic, INTRO, introSupported } from './intro'
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -48,5 +48,23 @@ describe('appTop', () => {
     document.body.append(el)
     expect(appTop('target')).toBe(640)
     el.remove()
+  })
+})
+
+describe('cloud cover over the intro', () => {
+  it('starts thick, ends thin, and only ever thins', () => {
+    expect(coverAt(0)).toBeGreaterThan(0.9)
+    expect(coverAt(INTRO.scrollAt)).toBeLessThan(0.4)
+    let last = 1
+    for (let ms = 0; ms <= INTRO.scrollAt; ms += 100) {
+      const c = coverAt(ms)
+      expect(c).toBeLessThanOrEqual(last)
+      last = c
+    }
+  })
+
+  it('stays thick while the title is still hidden, and has not thinned out before the zoom starts', () => {
+    expect(coverAt(INTRO.hold * 0.5)).toBeGreaterThan(0.94)
+    expect(coverAt(INTRO.hold + 400)).toBeGreaterThan(0.8)
   })
 })

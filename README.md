@@ -14,7 +14,7 @@ A weather app built as a portfolio piece. Search any city, town or village and g
 ## Features
 
 - **Autocomplete place search** with full keyboard support and an accessible combobox. Same-named places are told apart by region and country.
-- **An animated intro:** fog parts to reveal the title, which zooms in before the page glides down to the search bar. Any scroll, click or key press skips it, and it is left out entirely for people who prefer reduced motion.
+- **An animated intro:** a real procedural sky (three.js `SkyMesh`, loaded only when the intro plays) thins its clouds to reveal the title, which zooms in before the page glides down to the search bar. Any scroll, click or key press skips it, and it is left out entirely for people who prefer reduced motion.
 - **A split interface:** a large current-conditions tile, a long glass bar (search, locate, °C/°F), a wide hourly box with a slowly self-drawing temperature curve and a row of tall daily tiles with horizontal range bars. On phones they stack, and the days become a sideways-scrolling row.
 - **Palettes by weather logic, not a lookup table.** Conditions are classified by type and situation, then coloured by rule:
   - nice weather is a blue sky, sunny and dry turns vibrant green, heat is amber, frost is icy;

@@ -4,7 +4,7 @@ import { mockApis, recordCspViolations } from './helpers'
 test.describe('opening animation', () => {
   test.use({ reducedMotion: 'no-preference' })
 
-  test('fog parts from the title, then the page glides down to the search bar', async ({
+  test('the sky thins to reveal the title, then the page glides down to the search bar', async ({
     page,
   }) => {
     test.setTimeout(30_000)
@@ -14,11 +14,13 @@ test.describe('opening animation', () => {
 
     await expect(page.getByRole('heading', { level: 1, name: 'Weather App' })).toBeInViewport()
     await expect(page.getByText('Built by Danijel Musli')).toBeVisible()
-    await expect(page.locator('.intro-layer').first()).toBeVisible()
+    await expect(page.locator('.intro-sky[data-active="true"]')).toBeVisible()
     expect(await page.evaluate(() => window.scrollY)).toBe(0)
 
     // The fog leaves, and the page ends up at the search bar by itself.
-    await expect(page.locator('.intro-fog')).toHaveCount(0, { timeout: 20_000 })
+    await expect(page.locator('.intro-sky[data-active="false"]')).toHaveCount(1, {
+      timeout: 20_000,
+    })
     await expect(page.getByRole('combobox')).toBeInViewport()
     expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(300)
     expect(await violations()).toEqual([])
@@ -27,9 +29,9 @@ test.describe('opening animation', () => {
   test('any input skips the show', async ({ page }) => {
     await mockApis(page)
     await page.goto('/')
-    await expect(page.locator('.intro-layer').first()).toBeVisible()
+    await expect(page.locator('.intro-sky[data-active="true"]')).toBeVisible()
     await page.mouse.wheel(0, 200)
-    await expect(page.locator('.intro-fog')).toHaveCount(0)
+    await expect(page.locator('.intro-sky[data-active="false"]')).toHaveCount(1)
   })
 })
 
