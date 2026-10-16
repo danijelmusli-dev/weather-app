@@ -1,4 +1,4 @@
-# Weather Card
+# Weather App
 
 A weather app built as a portfolio piece. Search any city, town or village and get its current conditions, the next 24 hours and the days ahead, as a set of separate floating glass objects over a sky that is built from the real weather: its colours follow the type of weather and its particles are the weather itself.
 
@@ -14,12 +14,14 @@ A weather app built as a portfolio piece. Search any city, town or village and g
 ## Features
 
 - **Autocomplete place search** with full keyboard support and an accessible combobox. Same-named places are told apart by region and country.
+- **An animated intro:** clouds part to reveal the title, which zooms in before the page glides down to the search bar. Any scroll, click or key press skips it, and it is left out entirely for people who prefer reduced motion.
 - **A split interface:** a large current-conditions tile, a long glass bar (search, locate, °C/°F), a wide hourly box with a slowly self-drawing temperature curve and a row of tall daily tiles with horizontal range bars. On phones they stack, and the days become a sideways-scrolling row.
 - **Palettes by weather logic, not a lookup table.** Conditions are classified by type and situation, then coloured by rule:
   - nice weather is a blue sky, sunny and dry turns vibrant green, heat is amber, frost is icy;
   - rain, snow, fog, drizzle and thunderstorms each have their own family, with their own variants (light to heavy, freezing, hail);
   - night darkens and cools any palette; **wind greys and dims** it, more in a gale;
-  - the glass ink (white or deep navy), its tint and its opacity are solved per sky so text always passes WCAG AA.
+  - snowy places get the whitest sky, with falling snow that casts a faint shadow so it shows against the pale sky;
+  - the text is always white; the glass tint and opacity are solved per sky so it always passes WCAG AA (snow gets a denser, smoked glass because its sky is nearly white).
 - **A particle effect for every kind of weather,** drawn on a canvas: the sun with only the clouds the forecast really has (a cloudless day stays clear), fireflies, rising heat, frost glints, twinkling stars and shooting stars, drifting clouds, fog, drizzle, rain with splashes, downpours, sleet, snow, blizzards, bouncing hail, lightning, wind gusts and tumbling leaves. Rain and snow slant with the real wind direction.
 - **Controls that feel good:** springy hover and press, a ripple from the exact point you press, tiles that lean toward the pointer with light following it across the glass, a toggle pill that slides, numbers that roll into place. All of it stops for people who prefer reduced motion.
 - **Real time and place:** times are shown in the searched place's own timezone, and the sun or moon glow follows its real sunrise-to-sunset arc.

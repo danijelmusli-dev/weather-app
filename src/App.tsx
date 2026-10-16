@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react'
+import { Intro } from './components/Intro'
 import { ControlBar } from './components/ControlBar'
 import { CurrentTile } from './components/CurrentTile'
 import { DaySkeleton, DayTiles } from './components/DayTiles'
@@ -8,11 +9,14 @@ import { RecentSearches } from './components/RecentSearches'
 import { WeatherBackground } from './components/WeatherBackground'
 import { useGeolocation } from './hooks/useGeolocation'
 import { useInteractionFx } from './hooks/useInteractionFx'
+import { useIntro } from './hooks/useIntro'
 import { usePersistentState } from './hooks/usePersistentState'
 import { useRecentPlaces } from './hooks/useRecentPlaces'
 import { useWeather } from './hooks/useWeather'
 import { celestialPosition } from './lib/celestial'
+import { GithubMark } from './components/GithubMark'
 import { hexToRgb, mix, type RGB } from './lib/color'
+import { introSupported } from './lib/intro'
 import { buildPalette, paletteVars } from './lib/palette'
 import { particlesFor } from './lib/particles/specs'
 import type { ParticleStyle } from './lib/particles/types'
@@ -69,6 +73,8 @@ export default function App() {
   const target = toTarget(selection)
   const weather = useWeather(target)
   useInteractionFx()
+  const [playIntro] = useState(introSupported)
+  const introPhase = useIntro(playIntro, 'app')
 
   // Keep showing the last sky while the next place loads, instead of flashing back to idle.
   const [shown, setShown] = useState<Forecast | null>(null)
@@ -126,9 +132,12 @@ export default function App() {
     >
       <WeatherBackground plan={plan} style={particleStyle} />
 
-      <div className="relative z-10 mx-auto flex min-h-dvh w-full max-w-[1200px] flex-col px-4 py-5 sm:px-6 lg:py-9">
-        <h1 className="sr-only">Weather</h1>
+      {playIntro ? <Intro phase={introPhase} /> : <h1 className="sr-only">Weather App</h1>}
 
+      <div
+        id="app"
+        className="relative z-10 mx-auto flex min-h-dvh w-full max-w-[1200px] flex-col px-4 py-5 sm:px-6 lg:py-9"
+      >
         {/* Placement follows the sketch: the big tile top-left, the bar top-right, the wide hourly box
             under it, five tall tiles along the bottom. */}
         <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-12 lg:gap-5">
@@ -178,7 +187,7 @@ export default function App() {
           )}
         </div>
 
-        <footer className="mt-auto flex justify-center pt-8">
+        <footer className="mt-auto flex items-center justify-center gap-3 pt-8">
           <a
             href="https://open-meteo.com/"
             target="_blank"
@@ -186,6 +195,15 @@ export default function App() {
             className="glass fx rounded-full px-5 py-2.5 text-xs font-medium"
           >
             Weather data by Open-Meteo.com
+          </a>
+          <a
+            href="https://github.com/danijelmusli-dev"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Danijel Musli on GitHub"
+            className="glass fx grid size-10 place-items-center rounded-full"
+          >
+            <GithubMark className="size-5" />
           </a>
         </footer>
       </div>

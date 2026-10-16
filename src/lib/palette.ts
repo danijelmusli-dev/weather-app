@@ -60,10 +60,11 @@ export const BASE: Record<string, Base> = {
   'rain.heavy': { top: '#172a41', bottom: '#35506b', accent: '#86bff5' },
   'rain.freezing': { top: '#486a8c', bottom: '#a6bfd6', accent: '#d6ecff' },
 
-  'snow.light': { top: '#7894b8', bottom: '#e2edf9', accent: '#ffffff' },
-  'snow.steady': { top: '#6a86ab', bottom: '#cfdff0', accent: '#ffffff' },
-  'snow.heavy': { top: '#596f90', bottom: '#b9c8de', accent: '#f4f9ff' },
-  'snow.grains': { top: '#88a0bd', bottom: '#e6eef7', accent: '#ffffff' },
+  // Snow skies are the whitest of all; their glass is allowed to be a little denser (see maxClearAlpha).
+  'snow.light': { top: '#a9bfdc', bottom: '#f4f8fd', accent: '#ffffff' },
+  'snow.steady': { top: '#9bb2d1', bottom: '#e9f0f9', accent: '#ffffff' },
+  'snow.heavy': { top: '#8197b8', bottom: '#d8e3f0', accent: '#f4f9ff' },
+  'snow.grains': { top: '#b3c6de', bottom: '#f6f9fd', accent: '#ffffff' },
 
   'storm.thunder': { top: '#2b2247', bottom: '#5a4b85', accent: '#c9a8ff' },
   'storm.hail': { top: '#222a3c', bottom: '#4d5e76', accent: '#b8d4ff' },
@@ -145,13 +146,13 @@ export function glassContrast(
 const storable = (rgb: RGB): RGB => hexToRgb(rgbToHex(rgb))
 
 /** Light ink on clear dark glass: the lowest opacity (whole percent) that still passes AA. */
-function solveGlass(top: string, bottom: string, glow: string | null) {
+function solveGlass(top: string, bottom: string, glow: string | null, limit = MAX_ALPHA) {
   const samples = backdropSamples(top, bottom, glow)
   // The white sheen works against light ink, so it is part of the model.
   const tint = storable(hslToRgb([hexToHsl(top)[0], 0.5, 0.07]))
   let percent = 10
   while (
-    percent < MAX_ALPHA * 100 &&
+    percent < limit * 100 &&
     glassContrast(samples, WHITE, tint, percent / 100, true) < MIN_CONTRAST
   ) {
     percent++
@@ -162,6 +163,12 @@ function solveGlass(top: string, bottom: string, glow: string | null) {
 
 /** The glass stays clear: past this opacity the sky itself is deepened instead. */
 export const MAX_CLEAR_ALPHA = 0.45
+/** Snow is the exception: a white sky needs smoked glass for white text to stay readable. */
+export const MAX_SNOW_ALPHA = 0.72
+
+export function maxClearAlpha(c: Pick<WeatherCase, 'type'>): number {
+  return c.type === 'snow' ? MAX_SNOW_ALPHA : MAX_CLEAR_ALPHA
+}
 const DEEPEN_STEP = 0.97
 const MAX_DEEPEN_STEPS = 40
 
@@ -172,11 +179,11 @@ function deepen(hex: string, steps: number): string {
 }
 
 /** How many steps darker a pair of sky colours must be for clear glass to be enough. */
-function stepsNeeded(top: string, bottom: string, glow: string | null): number {
+function stepsNeeded(top: string, bottom: string, glow: string | null, ceiling: number): number {
   let steps = 0
   while (
     steps < MAX_DEEPEN_STEPS &&
-    solveGlass(deepen(top, steps), deepen(bottom, steps), glow).alpha > MAX_CLEAR_ALPHA
+    solveGlass(deepen(top, steps), deepen(bottom, steps), glow, MAX_SNOW_ALPHA).alpha > ceiling
   ) {
     steps++
   }
@@ -206,16 +213,17 @@ export function buildPalette(c: WeatherCase): Palette {
   // deepened until clear glass is enough. The depth is worked out before the wind greys it, so a
   // windier sky is never lighter than a calmer one.
   const glow = hasCelestialBody(c) ? dim(night ? MOON : base.accent, dimming * 0.7) : null
-  const steps = stepsNeeded(phase(base.top), phase(base.bottom), glow)
+  const ceiling = maxClearAlpha(c)
+  const steps = stepsNeeded(phase(base.top), phase(base.bottom), glow, ceiling)
   const shade = (hex: string) => dim(deepen(phase(hex), steps), dimming)
   let top = shade(base.top)
   let bottom = shade(base.bottom)
-  let glass = solveGlass(top, bottom, glow)
+  let glass = solveGlass(top, bottom, glow, MAX_SNOW_ALPHA)
   // Greying can nudge the result just over the limit: finish with a few more steps.
-  for (let extra = 1; extra <= 10 && glass.alpha > MAX_CLEAR_ALPHA; extra++) {
+  for (let extra = 1; extra <= 10 && glass.alpha > ceiling; extra++) {
     top = dim(deepen(phase(base.top), steps + extra), dimming)
     bottom = dim(deepen(phase(base.bottom), steps + extra), dimming)
-    glass = solveGlass(top, bottom, glow)
+    glass = solveGlass(top, bottom, glow, MAX_SNOW_ALPHA)
   }
   const accent = dim(
     night ? rgbToHex(mix(hexToRgb(base.accent), hexToRgb(NIGHT_ACCENT), 0.55)) : base.accent,
@@ -229,7 +237,7 @@ export function buildPalette(c: WeatherCase): Palette {
     accent,
     glow,
     ink: INK,
-    ...solveGlass(top, bottom, glow),
+    ...solveGlass(top, bottom, glow, MAX_SNOW_ALPHA),
   }
 }
 

@@ -28,6 +28,16 @@ const sat = (hex: string) => hexToHsl(hex)[1]
 const light = (hex: string) => hexToHsl(hex)[2]
 
 describe('the weather-to-colour logic', () => {
+  it('snowy places get the whitest sky of all, with white ink on smoked glass', () => {
+    for (const code of [71, 73, 75, 77]) {
+      const p = palette({ code, temperature: -2, humidity: 85 })
+      expect(light(p.bottom), `code ${code}`).toBeGreaterThan(0.8)
+      expect(light(p.top), `code ${code}`).toBeGreaterThan(0.55)
+      expect(p.ink).toBe('#ffffff')
+    }
+    const rain = palette({ code: 63, temperature: 6, humidity: 85 })
+    expect(light(palette({ code: 73, temperature: -2 }).bottom)).toBeGreaterThan(light(rain.bottom))
+  })
   it('nice weather is a blue sky', () => {
     const p = palette({ code: 0, temperature: 22, humidity: 55 })
     expect(hue(p.top)).toBeGreaterThan(205)
@@ -151,8 +161,11 @@ describe('the glass is solved so text always passes WCAG AA', () => {
         [0, 45, 70].map((windSpeed) => ({ p: palette({ code, isDay, windSpeed }) })),
       ),
     )
-    for (const { p } of worst) expect(p.alpha, p.key).toBeLessThanOrEqual(0.45)
-    expect(maxAlpha).toBeLessThanOrEqual(0.45)
+    // Snow is the one type allowed denser glass, because its sky is nearly white.
+    for (const { p } of worst) {
+      expect(p.alpha, p.key).toBeLessThanOrEqual(p.key.startsWith('snow.') ? 0.72 : 0.45)
+    }
+    expect(maxAlpha).toBeLessThanOrEqual(0.72)
   })
 
   it('uses white ink on every sky, deepening bright skies instead of frosting the glass', () => {
