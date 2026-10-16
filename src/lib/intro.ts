@@ -33,8 +33,8 @@ export function appTop(id: string): number {
 }
 
 /** How much of the sky is cloud: thick over the title, then thinning as the title lands. */
-export const COVER_START = 0.95
-const COVER_END = 0.34
+export const COVER_START = 1
+export const COVER_END = 0.3
 
 /** Where the cloud cover is at `ms` into the intro. Thins slowly and unevenly, never in a line. */
 export function coverAt(ms: number): number {
