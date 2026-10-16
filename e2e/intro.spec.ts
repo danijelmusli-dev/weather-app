@@ -14,7 +14,7 @@ test.describe('opening animation', () => {
 
     await expect(page.getByRole('heading', { level: 1, name: 'Weather App' })).toBeInViewport()
     await expect(page.getByText('Built by Danijel Musli')).toBeVisible()
-    await expect(page.locator('.intro-bank-body').first()).toBeVisible()
+    await expect(page.locator('.intro-layer').first()).toBeVisible()
     expect(await page.evaluate(() => window.scrollY)).toBe(0)
 
     // The fog leaves, and the page ends up at the search bar by itself.
@@ -27,7 +27,7 @@ test.describe('opening animation', () => {
   test('any input skips the show', async ({ page }) => {
     await mockApis(page)
     await page.goto('/')
-    await expect(page.locator('.intro-bank-body').first()).toBeVisible()
+    await expect(page.locator('.intro-layer').first()).toBeVisible()
     await page.mouse.wheel(0, 200)
     await expect(page.locator('.intro-fog')).toHaveCount(0)
   })

@@ -654,7 +654,7 @@ a {
 .intro-bank {
   position: absolute;
   top: 18%;
-  width: 64%;
+  width: 62%;
   height: 64%;
   will-change: translate, opacity;
 }
@@ -670,21 +670,28 @@ a {
     both;
 }
 /*
- * The fog itself: a soft blob whose edges and density are carved by fractal noise
- * (the #intro-fog filter), so it reads as mist and not as a shape.
+ * The fog itself: several soft blobs per bank, each carved by its own fractal noise (the
+ * #intro-fog-N filters), each drifting, turning and breathing at its own pace and direction.
+ * Every number comes from <Intro/>, which draws them at random on each visit.
  */
-.intro-bank-body {
+.intro-layer {
   position: absolute;
-  inset: 0;
+  inset: -8%;
   background:
-    radial-gradient(ellipse 44% 46% at 58% 48%, #fff 0 30%, transparent 78%),
-    radial-gradient(ellipse 38% 40% at 78% 54%, #fff 0 26%, transparent 76%),
-    radial-gradient(ellipse 34% 32% at 66% 26%, #fff 0 24%, transparent 74%);
-  filter: url(#intro-fog);
-  animation: intro-drift 7s ease-in-out infinite alternate;
+    radial-gradient(ellipse 46% 44% at var(--ax) var(--ay), #fff 0 34%, transparent 80%),
+    radial-gradient(ellipse 40% 40% at var(--bx) var(--by), #fff 0 30%, transparent 78%),
+    radial-gradient(ellipse 36% 34% at var(--cx) var(--cy), #fff 0 26%, transparent 76%);
+  opacity: var(--o);
+  animation: intro-drift var(--dur) ease-in-out var(--delay) infinite alternate;
 }
-.intro-bank-right .intro-bank-body {
-  animation-delay: -3.5s;
+.intro-layer[data-f='0'] {
+  filter: url(#intro-fog-0);
+}
+.intro-layer[data-f='1'] {
+  filter: url(#intro-fog-1);
+}
+.intro-layer[data-f='2'] {
+  filter: url(#intro-fog-2);
 }
 
 @keyframes intro-part-left {
@@ -706,8 +713,12 @@ a {
   }
 }
 @keyframes intro-drift {
+  from {
+    transform: translate(calc(var(--dx) * -1), calc(var(--dy) * -1)) rotate(calc(var(--rot) * -1))
+      scale(var(--s0));
+  }
   to {
-    transform: translate(3%, -2%) scale(1.06);
+    transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(var(--s1));
   }
 }
 @keyframes intro-zoom {
