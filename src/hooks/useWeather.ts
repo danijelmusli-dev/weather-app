@@ -3,7 +3,7 @@ import { getForecast } from '../api/forecast'
 import { ApiError, isAbortError } from '../api/http'
 import type { Forecast } from '../lib/schemas'
 
-export type WeatherStatus = 'idle' | 'loading' | 'success' | 'error'
+type WeatherStatus = 'idle' | 'loading' | 'success' | 'error'
 
 export interface Coordinates {
   latitude: number

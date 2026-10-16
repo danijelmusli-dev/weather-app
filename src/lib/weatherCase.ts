@@ -10,12 +10,12 @@
  * derived from this one object, so the colours and the weather on screen always agree.
  */
 
-export type WeatherType =
+type WeatherType =
   'clear' | 'partly-cloudy' | 'overcast' | 'fog' | 'drizzle' | 'rain' | 'snow' | 'storm'
 
 export type Daylight = 'day' | 'night'
 export type WindLevel = 'calm' | 'breezy' | 'windy' | 'gale'
-export type TempBand = 'freezing' | 'cold' | 'mild' | 'warm' | 'hot'
+type TempBand = 'freezing' | 'cold' | 'mild' | 'warm' | 'hot'
 
 /** Every situation each type can be in. The palette table must cover all of them. */
 export const SITUATIONS = {

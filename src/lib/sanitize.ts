@@ -1,5 +1,5 @@
 export const MAX_QUERY_LENGTH = 100
-export const MIN_QUERY_LENGTH = 2
+const MIN_QUERY_LENGTH = 2
 
 /**
  * Normalises raw search input: strips control characters, collapses

@@ -3,6 +3,9 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
@@ -14,9 +17,9 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
+    "test:e2e:live": "playwright test -c playwright.live.config.ts",
     "check": "npm run lint && npm run typecheck && npm test && npm run build",
-    "audit": "npm audit --audit-level=moderate",
-    "test:e2e:live": "playwright test -c playwright.live.config.ts"
+    "audit": "npm audit --audit-level=moderate"
   },
   "dependencies": {
     "@fontsource-variable/lexend": "^5.3.0",

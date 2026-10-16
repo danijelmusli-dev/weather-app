@@ -104,13 +104,13 @@ export interface Palette {
 const WHITE: RGB = [255, 255, 255]
 const INK = '#ffffff'
 // These mirror the CSS and are what the contrast tests hold every palette to.
-export const SECONDARY_INK = 0.84
-export const SHEEN = 0.12
-export const PARTICLE_LIGHTENING = 0.12
+const SECONDARY_INK = 0.84
+const SHEEN = 0.12
+const PARTICLE_LIGHTENING = 0.12
 /** How far the sun or moon halo, blurred under the glass, can lighten what is behind a tile. */
-export const GLOW_LIGHTENING = 0.3
+const GLOW_LIGHTENING = 0.3
 export const MIN_CONTRAST = 4.5
-export const MAX_ALPHA = 0.6
+const MAX_ALPHA = 0.6
 
 /** Sky colours behind the glass in the worst case: top, middle and bottom, with and without bright particles. */
 export function backdropSamples(top: string, bottom: string, glow: string | null = null): RGB[] {
@@ -162,11 +162,11 @@ function solveGlass(top: string, bottom: string, glow: string | null, limit = MA
 }
 
 /** The glass stays clear: past this opacity the sky itself is deepened instead. */
-export const MAX_CLEAR_ALPHA = 0.45
+const MAX_CLEAR_ALPHA = 0.45
 /** Snow is the exception: a white sky needs smoked glass for white text to stay readable. */
-export const MAX_SNOW_ALPHA = 0.72
+const MAX_SNOW_ALPHA = 0.72
 
-export function maxClearAlpha(c: Pick<WeatherCase, 'type'>): number {
+function maxClearAlpha(c: Pick<WeatherCase, 'type'>): number {
   return c.type === 'snow' ? MAX_SNOW_ALPHA : MAX_CLEAR_ALPHA
 }
 const DEEPEN_STEP = 0.97
@@ -190,7 +190,7 @@ function stepsNeeded(top: string, bottom: string, glow: string | null, ceiling: 
   return steps
 }
 
-export function paletteKey(c: WeatherCase): string {
+function paletteKey(c: WeatherCase): string {
   return `${c.type}.${c.situation}.${c.daylight}.${c.wind}`
 }
 

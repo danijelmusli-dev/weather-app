@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { INTRO, appTop, easeInOutCubic } from '../lib/intro'
 
-export type IntroPhase = 'playing' | 'done'
+type IntroPhase = 'playing' | 'done'
 
 /** Any of these means the visitor wants to take over: the intro steps aside at once. */
 const TAKEOVER = ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const
