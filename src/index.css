@@ -645,62 +645,69 @@ a {
   animation: none;
 }
 
-.intro-clouds {
+.intro-fog {
   position: absolute;
   inset: 0;
   pointer-events: none;
 }
+/* Two banks of fog meet over the title and part to the sides. They cover the text, not the screen. */
 .intro-bank {
   position: absolute;
-  top: -4%;
-  bottom: -4%;
-  width: 62%;
+  top: 18%;
+  width: 64%;
+  height: 64%;
   will-change: translate, opacity;
 }
 .intro-bank-left {
-  left: -6%;
-  animation: intro-part-left var(--intro-split) cubic-bezier(0.65, 0, 0.35, 1) var(--intro-hold)
+  left: -12%;
+  animation: intro-part-left var(--intro-split) cubic-bezier(0.55, 0, 0.35, 1) var(--intro-hold)
     both;
 }
 .intro-bank-right {
-  right: -6%;
+  right: -12%;
   scale: -1 1;
-  animation: intro-part-right var(--intro-split) cubic-bezier(0.65, 0, 0.35, 1) var(--intro-hold)
+  animation: intro-part-right var(--intro-split) cubic-bezier(0.55, 0, 0.35, 1) var(--intro-hold)
     both;
 }
-/* One puffy cloud: overlapping round lobes, a rounded base and a soft edge. */
-.intro-cloud {
+/*
+ * The fog itself: a soft blob whose edges and density are carved by fractal noise
+ * (the #intro-fog filter), so it reads as mist and not as a shape.
+ */
+.intro-bank-body {
   position: absolute;
-  left: var(--x);
-  top: var(--y);
-  width: var(--w);
-  aspect-ratio: 2.2;
-  translate: -50% -50%;
+  inset: 0;
   background:
-    radial-gradient(circle at 26% 60%, #fff 0 20%, transparent 21%),
-    radial-gradient(circle at 44% 40%, #fff 0 27%, transparent 28%),
-    radial-gradient(circle at 63% 44%, #fff 0 25%, transparent 26%),
-    radial-gradient(circle at 76% 62%, #fff 0 19%, transparent 20%),
-    radial-gradient(ellipse 45% 21% at 50% 70%, #fff 0 97%, transparent 100%);
-  filter: blur(1.5px) drop-shadow(0 14px 22px rgb(60 90 140 / 0.38));
-  animation: intro-idle 5s ease-in-out calc(var(--i) * -0.7s) infinite alternate;
+    radial-gradient(ellipse 44% 46% at 58% 48%, #fff 0 30%, transparent 78%),
+    radial-gradient(ellipse 38% 40% at 78% 54%, #fff 0 26%, transparent 76%),
+    radial-gradient(ellipse 34% 32% at 66% 26%, #fff 0 24%, transparent 74%);
+  filter: url(#intro-fog);
+  animation: intro-drift 7s ease-in-out infinite alternate;
+}
+.intro-bank-right .intro-bank-body {
+  animation-delay: -3.5s;
 }
 
 @keyframes intro-part-left {
+  60% {
+    opacity: 0.85;
+  }
   to {
-    translate: -118% -3%;
+    translate: -105% -2%;
     opacity: 0;
   }
 }
 @keyframes intro-part-right {
+  60% {
+    opacity: 0.85;
+  }
   to {
-    translate: 118% 3%;
+    translate: 105% 2%;
     opacity: 0;
   }
 }
-@keyframes intro-idle {
+@keyframes intro-drift {
   to {
-    transform: translateY(-1.5%) scale(1.03);
+    transform: translate(3%, -2%) scale(1.06);
   }
 }
 @keyframes intro-zoom {

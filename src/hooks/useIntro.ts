@@ -7,7 +7,7 @@ export type IntroPhase = 'playing' | 'done'
 const TAKEOVER = ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const
 
 /**
- * Runs the intro timeline: waits for the clouds to part and the title to land, then scrolls the
+ * Runs the intro timeline: waits for the fog to part and the title to land, then scrolls the
  * page slowly down to the element with `targetId`. Any wheel, touch, click or key press ends it.
  */
 export function useIntro(enabled: boolean, targetId: string): IntroPhase {
