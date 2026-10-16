@@ -88,13 +88,13 @@ export function particlesFor(c: WeatherCase): ParticlePlan {
       break
 
     case 'snow.light':
-      specs.push(spec('snow', 60))
+      specs.push(spec('snow', 90))
       break
     case 'snow.steady':
-      specs.push(spec('snow', 105))
+      specs.push(spec('snow', 150))
       break
     case 'snow.heavy':
-      specs.push(spec('blizzard', 230))
+      specs.push(spec('blizzard', 260))
       break
     case 'snow.grains':
       specs.push(spec('snow', 150, 0.55))

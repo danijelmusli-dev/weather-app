@@ -431,11 +431,14 @@ const sleet: Handler = {
   },
 }
 
+/** The cool grey-blue every flake casts a faint shadow in. */
+const SNOW_SHADE = [70, 100, 140] as const
+
 function snowHandler(blizzard: boolean): Handler {
   const handler: Handler = {
     spawn(p, sys, rng, initial, spec) {
       const scale = spec.scale ?? 1
-      p.size = range(rng, 1.2, 4.5) * scale
+      p.size = range(rng, 1.6, 5) * scale
       p.vy = blizzard ? range(rng, 140, 280) : range(rng, 28, 60) + p.size * 10
       p.vx = blizzard ? drift(sys.wind) * 300 + driftDir(sys.wind) * 120 : drift(sys.wind) * 70
       p.alpha = p.size > 3 ? range(rng, 0.45, 0.7) : range(rng, 0.6, 0.95)
@@ -457,19 +460,30 @@ function snowHandler(blizzard: boolean): Handler {
         if (blizzard) {
           const speed = Math.hypot(p.vx, p.vy) || 1
           const k = (speed * 0.03) / speed
-          ctx.strokeStyle = rgba(255, 255, 255, p.alpha)
-          ctx.lineWidth = Math.max(0.8, p.size * 0.8)
+          const w = Math.max(0.8, p.size * 0.8)
           ctx.beginPath()
           ctx.moveTo(p.x, p.y)
           ctx.lineTo(p.x - p.vx * k, p.y - p.vy * k)
+          // A cool shadow under each streak keeps white snow visible against a white sky.
+          ctx.strokeStyle = rgba(...SNOW_SHADE, p.alpha * 0.3)
+          ctx.lineWidth = w + 1.6
           ctx.stroke()
-        } else if (p.size > 2.6) {
-          glow(ctx, p.x, p.y, p.size * 1.7, '#ffffff', p.alpha)
+          ctx.strokeStyle = rgba(255, 255, 255, p.alpha)
+          ctx.lineWidth = w
+          ctx.stroke()
         } else {
-          ctx.fillStyle = rgba(255, 255, 255, p.alpha)
+          ctx.fillStyle = rgba(...SNOW_SHADE, p.alpha * 0.42)
           ctx.beginPath()
-          ctx.arc(p.x, p.y, p.size, 0, TAU)
+          ctx.arc(p.x, p.y, p.size + 0.9, 0, TAU)
           ctx.fill()
+          if (p.size > 2.6) {
+            glow(ctx, p.x, p.y, p.size * 1.7, '#ffffff', p.alpha)
+          } else {
+            ctx.fillStyle = rgba(255, 255, 255, p.alpha)
+            ctx.beginPath()
+            ctx.arc(p.x, p.y, p.size, 0, TAU)
+            ctx.fill()
+          }
         }
       }
     },
