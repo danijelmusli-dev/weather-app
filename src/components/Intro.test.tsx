@@ -1,30 +1,29 @@
 import { render, screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { Intro } from './Intro'
 
+// three.js needs a GPU; the sky has its own test of the cloud-cover curve.
+vi.mock('./IntroSky', () => ({
+  default: ({ active }: { active: boolean }) => (
+    <canvas className="intro-sky" data-active={active} />
+  ),
+}))
+
 describe('Intro', () => {
-  it('shows the title and the byline, with fog while it plays', () => {
+  it('shows the title and the byline over a live sky while it plays', async () => {
     const { container } = render(<Intro phase="playing" />)
     expect(screen.getByRole('heading', { level: 1, name: 'Weather App' })).toBeInTheDocument()
     expect(screen.getByText('Built by Danijel Musli')).toBeInTheDocument()
-    expect(container.querySelector('.intro-fog')).toHaveAttribute('aria-hidden', 'true')
-    expect(container.querySelectorAll('.intro-bank')).toHaveLength(2)
-    expect(container.querySelectorAll('.intro-layer').length).toBeGreaterThanOrEqual(4)
+    await vi.waitFor(() =>
+      expect(container.querySelector('.intro-sky')).toHaveAttribute('data-active', 'true'),
+    )
   })
 
-  it('draws a different fog on every visit', () => {
-    const fogOf = () => {
-      const { container, unmount } = render(<Intro phase="playing" />)
-      const html = container.innerHTML
-      unmount()
-      return html
-    }
-    expect(fogOf()).not.toBe(fogOf())
-  })
-
-  it('drops the fog once it is done, keeping the title', () => {
+  it('tells the sky to fade out once it is done, keeping the title', async () => {
     const { container } = render(<Intro phase="done" />)
-    expect(container.querySelector('.intro-fog')).toBeNull()
+    await vi.waitFor(() =>
+      expect(container.querySelector('.intro-sky')).toHaveAttribute('data-active', 'false'),
+    )
     expect(screen.getByRole('heading', { level: 1, name: 'Weather App' })).toBeInTheDocument()
   })
 })
