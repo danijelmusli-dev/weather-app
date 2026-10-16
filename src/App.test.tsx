@@ -10,8 +10,16 @@ import { server } from './test/msw/server'
 describe('App', () => {
   it('renders the heading and the empty prompt', () => {
     render(<App />)
-    expect(screen.getByRole('heading', { level: 1, name: /weather/i })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Weather App' })).toBeInTheDocument()
     expect(screen.getByText(/search for a city, town or village to see/i)).toBeInTheDocument()
+  })
+
+  it('links to the author on GitHub from the footer, safely', () => {
+    render(<App />)
+    const link = screen.getByRole('link', { name: 'Danijel Musli on GitHub' })
+    expect(link).toHaveAttribute('href', 'https://github.com/danijelmusli-dev')
+    expect(link).toHaveAttribute('target', '_blank')
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer')
   })
 
   it('type -> pick a place -> weather card; picking another place reloads', async () => {
