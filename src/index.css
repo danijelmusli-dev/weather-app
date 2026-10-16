@@ -596,6 +596,139 @@ a {
   }
 }
 
+/* ---------- Intro ---------- */
+
+.intro {
+  position: relative;
+  z-index: 10;
+  display: grid;
+  height: 100dvh;
+  place-items: center;
+  overflow: hidden;
+  color: #fff;
+  text-align: center;
+}
+/* A soft dark pool behind the title, so white type reads on even the palest sky. */
+.intro::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 60% 42% at 50% 50%, rgb(8 20 40 / 0.4), transparent 72%);
+  pointer-events: none;
+}
+.intro-title-wrap {
+  position: relative;
+  padding: 0 1rem;
+}
+.intro-title {
+  font-size: clamp(3rem, 11vw, 8.5rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  text-shadow: 0 4px 40px rgb(8 20 40 / 0.35);
+  animation: intro-zoom var(--intro-zoom) cubic-bezier(0.22, 0.61, 0.36, 1) var(--intro-hold) both;
+}
+.intro-by {
+  margin-top: 1.25rem;
+  font-size: clamp(0.95rem, 2.2vw, 1.4rem);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  text-shadow: 0 2px 20px rgb(8 20 40 / 0.4);
+  animation: intro-by 2.4s var(--ease-out-expo) calc(var(--intro-hold) + 1500ms) both;
+}
+/* Once the show is over (or skipped) the title simply rests where it landed. */
+.intro[data-phase='done'] .intro-title {
+  animation: none;
+  transform: scale(1.08);
+}
+.intro[data-phase='done'] .intro-by {
+  animation: none;
+}
+
+.intro-clouds {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.intro-bank {
+  position: absolute;
+  top: -4%;
+  bottom: -4%;
+  width: 62%;
+  will-change: translate, opacity;
+}
+.intro-bank-left {
+  left: -6%;
+  animation: intro-part-left var(--intro-split) cubic-bezier(0.65, 0, 0.35, 1) var(--intro-hold)
+    both;
+}
+.intro-bank-right {
+  right: -6%;
+  scale: -1 1;
+  animation: intro-part-right var(--intro-split) cubic-bezier(0.65, 0, 0.35, 1) var(--intro-hold)
+    both;
+}
+/* One puffy cloud: overlapping round lobes, a rounded base and a soft edge. */
+.intro-cloud {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  aspect-ratio: 2.2;
+  translate: -50% -50%;
+  background:
+    radial-gradient(circle at 26% 60%, #fff 0 20%, transparent 21%),
+    radial-gradient(circle at 44% 40%, #fff 0 27%, transparent 28%),
+    radial-gradient(circle at 63% 44%, #fff 0 25%, transparent 26%),
+    radial-gradient(circle at 76% 62%, #fff 0 19%, transparent 20%),
+    radial-gradient(ellipse 45% 21% at 50% 70%, #fff 0 97%, transparent 100%);
+  filter: blur(1.5px) drop-shadow(0 14px 22px rgb(60 90 140 / 0.38));
+  animation: intro-idle 5s ease-in-out calc(var(--i) * -0.7s) infinite alternate;
+}
+
+@keyframes intro-part-left {
+  to {
+    translate: -118% -3%;
+    opacity: 0;
+  }
+}
+@keyframes intro-part-right {
+  to {
+    translate: 118% 3%;
+    opacity: 0;
+  }
+}
+@keyframes intro-idle {
+  to {
+    transform: translateY(-1.5%) scale(1.03);
+  }
+}
+@keyframes intro-zoom {
+  0% {
+    opacity: 0;
+    transform: scale(0.8);
+    filter: blur(14px);
+  }
+  22% {
+    opacity: 1;
+    filter: blur(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1.08);
+    filter: blur(0);
+  }
+}
+@keyframes intro-by {
+  from {
+    opacity: 0;
+    letter-spacing: 0.5em;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
