@@ -152,7 +152,7 @@ describe('the glass is solved so text always passes WCAG AA', () => {
       }
     }
     expect(count).toBeGreaterThan(3000)
-  })
+  }, 30_000) // thousands of palettes: slower than the 5 s default on CI
 
   it('keeps the glass genuinely transparent', () => {
     // Computed in the test above; re-derived here so a failure names the palette.
