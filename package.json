@@ -41,7 +41,7 @@
     "@vitejs/plugin-react": "^6.1.1",
     "@vitest/coverage-v8": "^5.0.4",
     "jsdom": "^29.1.1",
-    "msw": "^3.0.3",
+    "msw": "^3.0.12",
     "oxlint": "^1.81.0",
     "prettier": "^3.9.10",
     "tailwindcss": "^4.3.3",
