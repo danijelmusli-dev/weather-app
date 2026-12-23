@@ -1,0 +1,15 @@
+# Local checks. After cloning, install lefthook and gitleaks, then run `lefthook install`.
+pre-commit:
+  jobs:
+    - name: secrets
+      run: gitleaks git --pre-commit --staged --redact --no-banner
+
+# One at a time: the palette contrast test is CPU-heavy and times out under load.
+pre-push:
+  jobs:
+    - name: lint
+      run: npm run lint
+    - name: typecheck
+      run: npm run typecheck
+    - name: test
+      run: npm test
